@@ -31,6 +31,25 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # The repo's "automatically delete head branches" setting does not fire for these PRs: auto-merge was enabled
+      # with GITHUB_TOKEN, so github-actions[bot] performs the merge. Dependabot then deletes its own branch, but only
+      # best-effort, and a few per month are left behind. A `pull_request: closed` trigger can't catch them either,
+      # because events caused by GITHUB_TOKEN don't start workflows. So sweep here: delete any dependabot/* branch
+      # whose PR is merged and which no open PR still uses. Only merged branches are deleted, so nothing is lost.
+      - name: Delete head branches of merged Dependabot PRs
+        # Housekeeping only. It must never stop the update step below from moving the merge queue.
+        continue-on-error: true
+        run: |
+          open=$(gh pr list --state open --limit 200 --json headRefName --jq '[.[].headRefName]')
+          gh pr list --author 'app/dependabot' --state merged --limit 100 --json headRefName --jq '.[].headRefName' |
+            sort -u | while read -r branch; do
+              echo "$open" | jq -e --arg b "$branch" 'index($b)' > /dev/null && continue
+              # 404 = already gone, which is the normal case.
+              if gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$branch" --silent 2>/dev/null; then
+                echo "Deleted $branch"
+              fi
+            done
+
       - name: Update the oldest behind PR
         run: |
           prs=$(gh pr list --author 'app/dependabot' --state open --limit 50 \
