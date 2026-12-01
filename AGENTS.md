@@ -35,7 +35,10 @@ squash auto-merge for patch bumps, minor bumps of dev dependencies and Actions, 
 dependencies other than `next`/`react`/`@react-pdf/renderer`. Majors, 0.x minors, and framework minors get a
 `needs-review` label instead. Dependabot rebases only conflicting PRs, not ones that are merely behind, so
 `dependabot-update-branches.yml` runs every 20 minutes and updates one behind PR at a time. It also dispatches CI
-itself, because a push made with `GITHUB_TOKEN` does not trigger `pull_request` workflows. For an on-demand run, or
+itself, because a push made with `GITHUB_TOKEN` does not trigger `pull_request` workflows. The same run deletes the
+head branches of merged Dependabot PRs. The repo's auto-delete setting never fires for them, because
+`github-actions[bot]` performs the merge, and Dependabot's own cleanup is best-effort and leaves a stray branch every
+week or two. For an on-demand run, or
 a report on what was skipped, ask Claude Code to use the `dependabot-merger` agent (`.claude/agents/`). It applies
 the same risk rules, which are written in both places, so change both together.
 
