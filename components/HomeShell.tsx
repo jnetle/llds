@@ -1,10 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '@/hooks/useIsomorphicLayoutEffect';
 import { useScrollTopOnLoad } from '@/hooks/useScrollTopOnLoad';
-import { PROJECTS, type Project } from '@/lib/projects';
+import { PROJECTS } from '@/lib/projects';
 import { CoverPanel } from './CoverPanel';
 import { HeroGrid, HERO_PROJECT_COUNT } from './HeroGrid';
 import { StatementSection } from './StatementSection';
@@ -28,9 +27,6 @@ let coverSeen = false;
 const STRIP_PROJECTS = PROJECTS.slice(HERO_PROJECT_COUNT);
 
 export function HomeShell() {
-  const router = useRouter();
-  const openProject = (p: Project) => router.push(`/projects/${p.slug}`);
-
   // An arrival has to arrive at the top: the panel is absolutely positioned at document 0, so a restored scroll
   // offset would mount it already half gone, and an offset past a viewport trips the dismissal on the first frame.
   // A layout effect is early enough — every layout effect runs before any passive one, and CoverPanel's dismissal
@@ -74,12 +70,15 @@ export function HomeShell() {
           it later means changing what the pinned row is, not the panel.
 
           The panel is absolute, so this wrapper's height *is* the lead stage —
-          which is what makes it the thing to measure across the swap. */}
-      <div ref={stageRef} style={{ position: 'relative' }}>
+          which is what makes it the thing to measure across the swap.
+
+          `overflowAnchor: none` because `dismissCover` already corrects the scroll. Browser scroll anchoring would
+          correct it a second time when Tab jumps past the panel, leaving the focused tile a viewport off-screen. */}
+      <div ref={stageRef} style={{ position: 'relative', overflowAnchor: 'none' }}>
         {showCover && <CoverPanel onDismiss={dismissCover} />}
-        <HeroGrid projects={PROJECTS} onOpen={openProject} pinnedLead coverStage={showCover} interlude={<StatementSection />} />
+        <HeroGrid projects={PROJECTS} pinnedLead coverStage={showCover} interlude={<StatementSection />} />
       </div>
-      {STRIP_PROJECTS.length > 0 && <ProjectStrip projects={STRIP_PROJECTS} onOpen={openProject} />}
+      {STRIP_PROJECTS.length > 0 && <ProjectStrip projects={STRIP_PROJECTS} />}
       <TestimonialsGrid />
     </>
   );

@@ -13,7 +13,6 @@ const HERO_IMAGE = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace
 
 type HeroGridProps = {
   projects: Project[];
-  onOpen: (p: Project) => void;
   /** Rendered between the lead and row 2 — the studio statement, in practice. */
   interlude?: ReactNode;
   /** Hold the lead still under the cover panel, which turns the panel's rise into a reveal rather than a scroll-away. */
@@ -63,7 +62,7 @@ const HERO_ROW_SIZE = 2;
  */
 export const HERO_PROJECT_COUNT = HERO_ROW_SIZE * 2;
 
-export function HeroGrid({ projects, onOpen, pinnedLead = false, coverStage = false, interlude }: HeroGridProps) {
+export function HeroGrid({ projects, pinnedLead = false, coverStage = false, interlude }: HeroGridProps) {
   const isCompact = useCompact();
 
   // The lead shows HERO_IMAGE rather than a project, so the rows start from the top of the list.
@@ -180,7 +179,7 @@ export function HeroGrid({ projects, onOpen, pinnedLead = false, coverStage = fa
           overflow: 'hidden'
         }}>
         {row2.map(p => (
-          <GridCell key={p.slug} project={p} onOpen={onOpen} />
+          <GridCell key={p.slug} project={p} />
         ))}
         {!isCompact && vDiv}
       </div>
@@ -197,7 +196,7 @@ export function HeroGrid({ projects, onOpen, pinnedLead = false, coverStage = fa
           overflow: 'hidden'
         }}>
         {row3.map(p => (
-          <GridCell key={p.slug} project={p} onOpen={onOpen} />
+          <GridCell key={p.slug} project={p} />
         ))}
         {!isCompact && vDiv}
 

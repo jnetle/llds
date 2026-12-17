@@ -9,7 +9,6 @@ import { useTrackProgress } from '@/hooks/useTrackProgress';
 
 type Props = {
   projects: Project[];
-  onOpen: (p: Project) => void;
 };
 
 // Beats at either end of the pinned range that hold the row still: the first tile reads as a first tile before it
@@ -19,7 +18,7 @@ const LEAD_OUT = 0.12;
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
-export function ProjectStrip({ projects, onOpen }: Props) {
+export function ProjectStrip({ projects }: Props) {
   const trackRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +65,7 @@ export function ProjectStrip({ projects, onOpen }: Props) {
             be. */}
         <div ref={railRef} className="strip-rail">
           {projects.map(p => (
-            <button key={p.slug} onClick={() => onOpen(p)} className="strip-tile">
+            <Link key={p.slug} href={`/projects/${p.slug}`} className="strip-tile">
               {/* Stays a <div>: it owns the media box and the brightness hover, and a
                   filter on the wrapper applies to the image inside it. */}
               <div className="strip-tile__media">
@@ -93,7 +92,7 @@ export function ProjectStrip({ projects, onOpen }: Props) {
               <div className="micro-sm" style={{ marginTop: 6, opacity: 0.5 }}>
                 {p.location}
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
