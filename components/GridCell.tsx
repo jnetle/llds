@@ -1,17 +1,13 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Project } from '@/lib/projects';
 import { color } from '@/lib/tokens';
 
-type GridCellProps = {
-  project: Project;
-  onOpen: (p: Project) => void;
-};
-
-export function GridCell({ project, onOpen }: GridCellProps) {
+export function GridCell({ project }: { project: Project }) {
   return (
-    <div className="grid-cell" onClick={() => onOpen(project)}>
+    <Link href={`/projects/${project.slug}`} className="grid-cell">
       {/* inset 0: the layer sits at exactly `cover`, the sharpest it can be. It
           used to be inset -20% to give a scroll parallax somewhere to travel,
           but that oversize made every image render 1.4x larger than it needed
@@ -67,6 +63,6 @@ export function GridCell({ project, onOpen }: GridCellProps) {
           </svg>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

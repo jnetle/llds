@@ -378,8 +378,17 @@ a {
 .grid-cell {
   position: relative;
   overflow: hidden;
-  cursor: pointer;
   background: #1a1a1a;
+}
+
+/* A pseudo-element because the tile's own outline paints under its photo. Inset, since the row clips an outside ring,
+   and light, since the global green one vanishes on a dark photograph. */
+.grid-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--bg);
+  pointer-events: none;
 }
 
 /* Hover deepens the photo in place — no zoom. The media layer sits at exactly
@@ -701,14 +710,12 @@ a {
 
 .strip-tile {
   flex: 0 0 var(--strip-tile);
-  text-align: left;
-  cursor: pointer;
 }
 
 /* Project strip tile. Was two handlers writing currentTarget.style.filter — DOM mutations React did not know about,
    which never fired for keyboard users. */
 /* Stays a wrapper: it owns the media box, and `filter` on it applies to the image inside. `position: relative` is
-   required — <button> is static, so without it the `fill` image escapes to <body>, which is itself positioned. */
+   required — the tile is static, so without it the `fill` image escapes to <body>, which is itself positioned. */
 .strip-tile__media {
   position: relative;
   width: 100%;
