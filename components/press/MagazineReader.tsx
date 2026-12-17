@@ -35,7 +35,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const leafRefs = useRef<(HTMLDivElement | null)[]>([]);
   const shadeRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bookRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const [index, setIndex] = useState(0);
@@ -95,16 +95,16 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
     [turns]
   );
 
-  const close = useCallback(() => {
-    setLightbox(null);
-    bookRef.current?.focus();
-  }, []);
+  // Closing the element, not the state: the browser then hands focus back to the book, and `onClose` unmounts it.
+  const close = () => dialogRef.current?.close();
 
+  const open = lightbox !== null;
   useEffect(() => {
-    if (lightbox === null) return;
+    if (!open) return;
+    // `showModal` is what traps Tab and handles Escape; rendering `<dialog open>` does neither.
+    dialogRef.current?.showModal();
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') setLightbox(v => (v === null ? v : Math.min(count - 1, v + 1)));
       if (e.key === 'ArrowLeft') setLightbox(v => (v === null ? v : Math.max(0, v - 1)));
     };
@@ -112,7 +112,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
     return () => window.removeEventListener('keydown', onKey);
     // No body scroll lock: `body { overflow: hidden }` is rejected by check-css.mjs — it would create a scroll
     // container and kill position: sticky sitewide. The overlay is fixed and opaque, so scrolling behind is harmless.
-  }, [lightbox, close, count]);
+  }, [open, count]);
 
   return (
     <>
@@ -120,7 +120,6 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
         <div className="mag-stage">
           <div className="mag-stage__book">
             <button
-              ref={bookRef}
               type="button"
               className="mag-book"
               onClick={() => setLightbox(indexRef.current)}
@@ -207,7 +206,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
       </div>
 
       {lightbox !== null && (
-        <div className="mag-lightbox" role="dialog" aria-modal="true" aria-label={pages[lightbox].alt} onClick={close}>
+        <dialog ref={dialogRef} className="mag-lightbox" aria-label={pages[lightbox].alt} onClick={close} onClose={() => setLightbox(null)}>
           <div className="mag-lightbox__frame" onClick={e => e.stopPropagation()}>
             <Image src={pages[lightbox].src} alt={pages[lightbox].alt} fill sizes="90vw" style={{ objectFit: 'contain' }} priority />
           </div>
@@ -235,7 +234,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
           <button ref={closeRef} type="button" className="mag-lightbox__close" onClick={close} aria-label="Close">
             ✕
           </button>
-        </div>
+        </dialog>
       )}
     </>
   );
