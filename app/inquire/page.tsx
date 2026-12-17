@@ -40,6 +40,7 @@ import {
   STRUCTURED_COMM_OPTIONS
 } from '@/lib/inquirySchema';
 import { QUESTIONS } from '@/lib/inquiryQuestions';
+import { CONNECTION_ERROR } from '@/lib/formErrors';
 import { submitInquiry } from './actions';
 
 // `width`/`minWidth` are load-bearing: a bare <input> has an intrinsic min-content width of ~177px, which an
@@ -227,7 +228,7 @@ export default function InquirePage() {
     void handleSubmit(
       async values => {
         setServerError(null);
-        const result = await submitInquiry(values);
+        const result = await submitInquiry(values).catch(() => ({ ok: false as const, error: CONNECTION_ERROR }));
         if (result.ok) {
           setSubmitted(true);
           setAttempted(false);
@@ -923,7 +924,10 @@ export default function InquirePage() {
                 parties.
               </p>
               {serverError && (
-                <p className="serif" style={{ fontSize: 14, fontStyle: 'italic', fontWeight: 300, color: color.error, margin: 0 }}>
+                <p
+                  role="alert"
+                  className="serif"
+                  style={{ fontSize: 14, fontStyle: 'italic', fontWeight: 300, color: color.error, margin: 0 }}>
                   {serverError}
                 </p>
               )}

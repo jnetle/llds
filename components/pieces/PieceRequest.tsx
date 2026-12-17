@@ -8,6 +8,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Field } from '@/components/ui/Field';
 import { Grid } from '@/components/ui/Grid';
 import { Heading } from '@/components/ui/Heading';
+import { CONNECTION_ERROR } from '@/lib/formErrors';
 import { pieceRequestSchema, type PieceRequestInput } from '@/lib/pieceRequestSchema';
 import { color, space, text } from '@/lib/tokens';
 
@@ -110,7 +111,7 @@ export function PieceRequest({ slug, pieceName }: { slug: string; pieceName: str
       onSubmit={e => {
         void handleSubmit(async values => {
           setServerError(null);
-          const result = await requestPiece(values);
+          const result = await requestPiece(values).catch(() => ({ ok: false as const, error: CONNECTION_ERROR }));
           if (result.ok) {
             setSubmittedEmail(values.email);
           } else {
