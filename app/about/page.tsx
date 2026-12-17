@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import { useReveal } from '@/hooks/useReveal';
-import { useCompact } from '@/hooks/useCompact';
 import { Section } from '@/components/ui/Section';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import { Grid } from '@/components/ui/Grid';
 import { Heading } from '@/components/ui/Heading';
 import { color, motion, text } from '@/lib/tokens';
 import { img } from '@/lib/img';
@@ -26,20 +26,12 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   const [ref, seen] = useReveal<HTMLDivElement>();
-  const compact = useCompact();
 
   return (
     <>
       {/* Hero — full-bleed, no Section wrapper (atypical layout) */}
-      <section
-        style={{
-          position: 'relative',
-          height: compact ? 'auto' : '100vh',
-          overflow: 'hidden',
-          display: 'grid',
-          gridTemplateColumns: compact ? '1fr' : '1.1fr 1fr'
-        }}>
-        <div style={{ position: 'relative', overflow: 'hidden', height: compact ? '82vh' : '100%' }}>
+      <section className="relative grid grid-cols-[1fr] overflow-hidden lg:h-[100vh] lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative h-[82vh] overflow-hidden lg:h-full">
           <Image
             src={img('about/maria39.jpg')}
             alt="Maria Rhinehart, founder of Laurel Leaf Design Studio"
@@ -48,30 +40,21 @@ export default function AboutPage() {
             sizes="(max-width: 1024px) 100vw, 55vw"
             style={{ objectFit: 'cover', objectPosition: 'center 25%' }}
           />
-          {compact && (
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '38%',
-                background: `linear-gradient(to bottom, transparent 0%, ${color.bg} 92%)`,
-                pointerEvents: 'none'
-              }}
-            />
-          )}
+          <div
+            aria-hidden
+            className="lg:hidden"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: '38%',
+              background: `linear-gradient(to bottom, transparent 0%, ${color.bg} 92%)`,
+              pointerEvents: 'none'
+            }}
+          />
         </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            padding: compact ? '0 var(--gutter) 40px' : '0 var(--gutter)',
-            marginTop: compact ? -32 : 0,
-            gap: 34
-          }}>
+        <div className="-mt-[32px] flex flex-col justify-center gap-[34px] px-[var(--gutter)] pb-[40px] lg:mt-0 lg:pb-0">
           <Eyebrow>— The Studio</Eyebrow>
           <Heading level="display">
             A measured, <em style={{ fontWeight: 300 }}>intentional</em> approach to the spaces we call home.
@@ -88,19 +71,13 @@ export default function AboutPage() {
         as="section"
         padTop="xs"
         padBottom="lg"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: compact ? '1fr' : '1fr 1.3fr',
-          gap: compact ? 48 : 100,
-          alignItems: 'start'
-        }}>
+        className="grid grid-cols-[1fr] items-start gap-[48px] lg:grid-cols-[1fr_1.3fr] lg:gap-[100px]">
         <div
+          className="lg:sticky lg:top-[120px]"
           style={{
             opacity: seen ? 1 : 0,
             transform: seen ? 'translateY(0)' : 'translateY(30px)',
-            transition: `all ${motion.durXSlow} ${motion.ease}`,
-            position: compact ? 'static' : 'sticky',
-            top: compact ? 'auto' : 120
+            transition: `all ${motion.durXSlow} ${motion.ease}`
           }}>
           <div style={{ position: 'relative', aspectRatio: '4/5', overflow: 'hidden' }}>
             <Image
@@ -111,12 +88,11 @@ export default function AboutPage() {
               style={{ objectFit: 'cover', objectPosition: 'center 30%' }}
             />
           </div>
-          <div
+          <Grid
+            cols="90px 1fr"
+            gap={22}
+            alignItems="center"
             style={{
-              display: 'grid',
-              gridTemplateColumns: compact ? '1fr' : '90px 1fr',
-              gap: 22,
-              alignItems: 'center',
               marginTop: 32,
               paddingTop: 32,
               borderTop: `1px solid ${color.hairline}`
@@ -137,7 +113,7 @@ export default function AboutPage() {
                 Founder &amp; Interior Designer
               </Eyebrow>
             </div>
-          </div>
+          </Grid>
         </div>
         <div
           ref={ref}
@@ -181,14 +157,7 @@ export default function AboutPage() {
       {/* Principles */}
       <Section padTop="none" padBottom="lg">
         <Eyebrow style={{ marginBottom: 60 }}>— Principles</Eyebrow>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: compact ? '1fr' : 'repeat(3, 1fr)',
-            gap: compact ? 32 : 60,
-            borderTop: `1px solid ${color.hairline}`,
-            paddingTop: 50
-          }}>
+        <Grid cols="repeat(3, 1fr)" gap={{ d: 60, m: 32 }} style={{ borderTop: `1px solid ${color.hairline}`, paddingTop: 50 }}>
           {PRINCIPLES.map(v => (
             <div key={v.h}>
               <Heading level="card" italic style={{ marginBottom: 18 }}>
@@ -197,7 +166,7 @@ export default function AboutPage() {
               <p style={text.bodySm}>{v.p}</p>
             </div>
           ))}
-        </div>
+        </Grid>
       </Section>
     </>
   );
