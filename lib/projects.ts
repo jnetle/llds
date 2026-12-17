@@ -300,7 +300,7 @@ type ProjectRecord = ShotRecord | UnshotRecord;
 // the records still on placeholder photography — and is the single ordering source for the Projects index, the home
 // hero/strip, and detail-page prev/next. Authored newest-first; `PROJECTS` below re-sorts by `year` descending, so a record dropped in the wrong place
 // still lands in the right year. Order *within* a year is this array's alone — nothing else expresses it.
-const PROJECT_META: ProjectRecord[] = [
+export const PROJECT_META: ProjectRecord[] = [
   // Shuford
   {
     slug: 'yucca-ave',
@@ -1835,9 +1835,8 @@ const plateUrl = (assetKey: string, file: string): string => img(`projects/${ass
  *
  * An unresolvable slug drops the credit rather than throwing. Throwing would be the louder signal, but this module is
  * imported by every page in the site, so one typo would take the whole thing down in dev — the same reasoning that
- * makes `parseDate` in app/sitemap.ts degrade instead of crashing the build. The guards are what catch it:
- * `lib/__tests__/projects.test.ts` asserts every authored slug resolves, and `scripts/check-content.mjs` runs under
- * `npm run lint`.
+ * makes `parseDate` in app/sitemap.ts degrade instead of crashing the build. What catches it is
+ * `lib/__tests__/projects.test.ts`, which asserts every authored slug resolves.
  */
 const resolveCredit = (credit: PlateCredit | undefined): ResolvedCredit | undefined => {
   if (!credit) return undefined;
