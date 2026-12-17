@@ -53,7 +53,8 @@ jobs:
             echo "low=false" >> "$GITHUB_OUTPUT"; echo "reason=$reason" >> "$GITHUB_OUTPUT"; echo "$reason"; exit 0
           fi
           # Grouped PRs report the highest update-type in the group and a comma-separated name list.
-          framework=$(echo "$NAMES" | tr ',' '\n' | sed 's/^ *//' | grep -Ex 'next|@next/.*|eslint-config-next|react|react-dom|@react-pdf/renderer' || true)
+          # Matches are re-joined onto one line: a `key=value` write to GITHUB_OUTPUT fails the job on a newline.
+          framework=$(echo "$NAMES" | tr ',' '\n' | sed 's/^ *//' | { grep -Ex 'next|@next/.*|eslint-config-next|react|react-dom|@react-pdf/renderer' || true; } | paste -sd, - | sed 's/,/, /g')
           case "$UPDATE_TYPE" in
             version-update:semver-patch)
               low=true ;;
