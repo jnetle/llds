@@ -163,11 +163,11 @@ export default function InquirePage() {
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [attempted, setAttempted] = useState(false);
-  const fieldRefs = useRef<Record<string, HTMLLabelElement | null>>({});
+  const fieldRefs = useRef<Record<string, HTMLElement | null>>({});
   // One stable ref setter per field, pre-built so React doesn't re-bind on every render. Typed against InquiryInput,
   // so a `refSetters.adress` typo is a compile error.
   const refSetters = useMemo(() => {
-    const setters = {} as Record<keyof InquiryInput, (el: HTMLLabelElement | null) => void>;
+    const setters = {} as Record<keyof InquiryInput, (el: HTMLElement | null) => void>;
     (Object.keys(defaultValues) as Array<keyof InquiryInput>).forEach(name => {
       setters[name] = el => {
         fieldRefs.current[name as string] = el;
@@ -365,6 +365,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.projectType}
             required
             name="projectType"
@@ -391,7 +392,7 @@ export default function InquirePage() {
             </ShowWhen>
           </Field>
 
-          <Field label={QUESTIONS.areas} required name="areas" error={errors.areas?.message} registerRef={refSetters.areas}>
+          <Field group label={QUESTIONS.areas} required name="areas" error={errors.areas?.message} registerRef={refSetters.areas}>
             <Controller
               control={control}
               name="areas"
@@ -440,7 +441,7 @@ export default function InquirePage() {
 
         {/* 03 — PROJECT TEAM + READINESS */}
         <FormBand numeral="03" label="Project Team + Readiness">
-          <Field label={QUESTIONS.builder} required name="builder" error={errors.builder?.message} registerRef={refSetters.builder}>
+          <Field group label={QUESTIONS.builder} required name="builder" error={errors.builder?.message} registerRef={refSetters.builder}>
             <Controller
               control={control}
               name="builder"
@@ -456,7 +457,7 @@ export default function InquirePage() {
             </Field>
           </ShowWhen>
 
-          <Field label={QUESTIONS.plans} required name="plans" error={errors.plans?.message} registerRef={refSetters.plans}>
+          <Field group label={QUESTIONS.plans} required name="plans" error={errors.plans?.message} registerRef={refSetters.plans}>
             <Controller
               control={control}
               name="plans"
@@ -469,7 +470,13 @@ export default function InquirePage() {
 
         {/* 04 — TIMELINE */}
         <FormBand numeral="04" label="Timeline">
-          <Field label={QUESTIONS.beginTime} required name="beginTime" error={errors.beginTime?.message} registerRef={refSetters.beginTime}>
+          <Field
+            group
+            label={QUESTIONS.beginTime}
+            required
+            name="beginTime"
+            error={errors.beginTime?.message}
+            registerRef={refSetters.beginTime}>
             <Controller
               control={control}
               name="beginTime"
@@ -480,6 +487,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.completion}
             required
             name="completion"
@@ -507,6 +515,7 @@ export default function InquirePage() {
         {/* 05 — PROJECT EXPERIENCE */}
         <FormBand numeral="05" label="Project Experience">
           <Field
+            group
             label={QUESTIONS.builtBefore}
             required
             name="builtBefore"
@@ -528,6 +537,7 @@ export default function InquirePage() {
           </ShowWhen>
 
           <Field
+            group
             label={QUESTIONS.workedDesigner}
             required
             name="workedDesigner"
@@ -574,6 +584,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.designBudgetAllocated}
             required
             name="designBudgetAllocated"
@@ -594,6 +605,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.designInvestment}
             required
             name="designInvestment"
@@ -618,6 +630,7 @@ export default function InquirePage() {
         {/* 07 — PROJECT APPROACH */}
         <FormBand numeral="07" label="Project Approach">
           <Field
+            group
             label={QUESTIONS.builderApproach}
             required
             name="builderApproach"
@@ -639,6 +652,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.designSupport}
             required
             name="designSupport"
@@ -663,6 +677,7 @@ export default function InquirePage() {
         {/* 08 — DECISION-MAKING + EXPECTATIONS */}
         <FormBand numeral="08" label="Decision-Making + Expectations">
           <Field
+            group
             label={QUESTIONS.decisionMaker}
             required
             name="decisionMaker"
@@ -683,6 +698,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.decisionComfort}
             required
             name="decisionComfort"
@@ -703,6 +719,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.openToRecs}
             required
             name="openToRecs"
@@ -718,6 +735,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={QUESTIONS.involvement}
             required
             name="involvement"
@@ -732,7 +750,7 @@ export default function InquirePage() {
             />
           </Field>
 
-          <Field label={QUESTIONS.changesApproach}>
+          <Field group label={QUESTIONS.changesApproach}>
             <Controller
               control={control}
               name="changesApproach"
@@ -760,6 +778,7 @@ export default function InquirePage() {
           </Field>
 
           <Field
+            group
             label={`${QUESTIONS.priorities} (${priorities.length}/${PRIORITIES_MAX})`}
             required
             name="priorities"
@@ -800,6 +819,7 @@ export default function InquirePage() {
           </p>
 
           <Field
+            group
             label={QUESTIONS.structuredComm}
             required
             name="structuredComm"
