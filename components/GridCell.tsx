@@ -2,10 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Project } from '@/lib/projects';
+import type { ProjectTile } from '@/lib/projects';
 import { color } from '@/lib/tokens';
 
-export function GridCell({ project }: { project: Project }) {
+export function GridCell({ project }: { project: ProjectTile }) {
   return (
     <Link href={`/projects/${project.slug}`} className="grid-cell">
       {/* inset 0: the layer sits at exactly `cover`, the sharpest it can be. It

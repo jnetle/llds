@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeShell } from '@/components/HomeShell';
+import { PROJECT_TILES } from '@/lib/projects';
 import { pageOpenGraph } from '@/lib/seo';
 import { SITE } from '@/lib/site';
 
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <HomeShell />;
+  return <HomeShell projects={PROJECT_TILES} />;
 }

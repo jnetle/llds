@@ -1933,6 +1933,11 @@ export const ALL_PROJECTS: Project[] = PROJECT_META.map(buildProject).sort((a, b
  */
 export const PROJECTS: Project[] = ALL_PROJECTS.filter(p => p.hasRealAssets);
 
+/** What a tile draws. Client components take this as a prop: importing `PROJECTS` there ships every record, unpublished ones too. */
+export type ProjectTile = Pick<Project, 'slug' | 'title' | 'location' | 'cover'>;
+
+export const PROJECT_TILES: ProjectTile[] = PROJECTS.map(({ slug, title, location, cover }) => ({ slug, title, location, cover }));
+
 /** Lookup by slug, across published projects only — an unpublished slug is `undefined`, which the route turns into a 404. */
 export const getProject = (slug: string): Project | undefined => PROJECTS.find(p => p.slug === slug);
 

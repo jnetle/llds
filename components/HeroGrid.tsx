@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { type ReactNode } from 'react';
-import type { Project } from '@/lib/projects';
+import type { ProjectTile } from '@/lib/projects';
 import { useCompact } from '@/hooks/useCompact';
 import { color, motion } from '@/lib/tokens';
 import { GridCell } from './GridCell';
@@ -12,7 +12,7 @@ import { GridCell } from './GridCell';
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2400&q=80';
 
 type HeroGridProps = {
-  projects: Project[];
+  projects: ProjectTile[];
   /** Rendered between the lead and row 2 — the studio statement, in practice. */
   interlude?: ReactNode;
   /** Hold the lead still under the cover panel, which turns the panel's rise into a reveal rather than a scroll-away. */

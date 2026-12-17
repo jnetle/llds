@@ -3,13 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { PROJECTS, type Project } from '@/lib/projects';
+import type { ProjectTile } from '@/lib/projects';
 import { useReveal } from '@/hooks/useReveal';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { Grid } from '@/components/ui/Grid';
 import { brand, motion } from '@/lib/tokens';
 
-export function ProjectsGrid() {
+export function ProjectsGrid({ projects }: { projects: ProjectTile[] }) {
   // Bespoke 32px/20px gutters maximize tile width; Section's 8vw would crop ~165px off each side at 1440.
   // The tiers are Tailwind classes rather than `useCompact()`: that hook initialises `false`, so every one of these
   // used to render its desktop value on the server and at first paint, then reflow on hydrate.
@@ -22,14 +22,14 @@ export function ProjectsGrid() {
         <div style={{ maxWidth: 1600, margin: '0 auto' }}>
           {/* The grid has no visible heading, so this carries the page's one <h1>. */}
           <h1 className="sr-only">Projects — Laurel Leaf Design Studio</h1>
-          <ProjectsView />
+          <ProjectsView projects={projects} />
         </div>
       </section>
     </>
   );
 }
 
-function ProjectsView() {
+function ProjectsView({ projects }: { projects: ProjectTile[] }) {
   const reduced = usePrefersReducedMotion();
   const [shown, setShown] = useState(false);
 
@@ -51,7 +51,7 @@ function ProjectsView() {
         cols={{ d: 'repeat(4, 1fr)', t: 'repeat(3, 1fr)', m: '1fr' }}
         columnGap={{ d: 32, t: 24, m: 0 }}
         rowGap={{ d: 64, t: 40, m: 56 }}>
-        {PROJECTS.map((p, idx) => (
+        {projects.map((p, idx) => (
           <ProjectsTile key={p.slug} project={p} index={idx} />
         ))}
       </Grid>
@@ -59,7 +59,7 @@ function ProjectsView() {
   );
 }
 
-function ProjectsTile({ project, index }: { project: Project; index: number }) {
+function ProjectsTile({ project, index }: { project: ProjectTile; index: number }) {
   const [ref, seen] = useReveal<HTMLElement>();
   const delay = `${(index % 2) * 0.08}s`;
 
