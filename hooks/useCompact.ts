@@ -15,8 +15,3 @@ export function useCompact(maxWidth = 1024) {
 
   return isCompact;
 }
-
-export function useCols(maxWidth = 1024) {
-  const compact = useCompact(maxWidth);
-  return (desktop: string) => (compact ? '1fr' : desktop);
-}

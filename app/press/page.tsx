@@ -3,9 +3,9 @@
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { useReveal } from '@/hooks/useReveal';
-import { useCols, useCompact } from '@/hooks/useCompact';
 import { MagazineReader, type MagazinePage } from '@/components/press/MagazineReader';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
 import { color, motion, text } from '@/lib/tokens';
 
@@ -37,13 +37,9 @@ const GALLERY = [1, 2, 3, 4, 5].map(n => pressImg(`gallery/${n}.jpg`));
 
 // Every source frame is 4:5 portrait, so tiles are sized near that ratio to keep `cover` from cropping them into
 // landscape bands. Column spans must sum to 6 per row — two large tiles, then three smaller ones.
-const GALLERY_LAYOUTS = [
-  { col: 'span 3', row: 'span 4' },
-  { col: 'span 3', row: 'span 4' },
-  { col: 'span 2', row: 'span 3' },
-  { col: 'span 2', row: 'span 3' },
-  { col: 'span 2', row: 'span 3' }
-];
+// The spans only mean anything in the 6-column track; below it each tile carries its own ratio.
+const LARGE_TILE = 'aspect-[4/5] lg:col-span-3 lg:row-span-4 lg:aspect-auto';
+const SMALL_TILE = 'aspect-[4/5] lg:col-span-2 lg:row-span-3 lg:aspect-auto';
 
 // The Winter 2024 Aiken Hound & Home feature in reading order. Printed folios read 8, 9, — , 10 (the full-bleed
 // shower page carries none), so the labels count the spread rather than claim a page range.
@@ -89,13 +85,23 @@ const FEATURE_META: [string, string][] = [
 
 // The same entrance the project tiles get in ProjectsGrid. Only `.is-in` is decided here — see `.reveal` in
 // globals.css for the hidden state and the reduced-motion / no-JS fallbacks. `index` staggers tiles within a row.
-function RevealImage({ src, index = 0, style }: { src: string; index?: number; style?: CSSProperties }) {
+function RevealImage({
+  src,
+  index = 0,
+  className = '',
+  style
+}: {
+  src: string;
+  index?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const [ref, seen] = useReveal<HTMLDivElement>();
 
   return (
     <div
       ref={ref}
-      className={seen ? 'reveal is-in' : 'reveal'}
+      className={`reveal ${seen ? 'is-in' : ''} ${className}`}
       style={
         {
           backgroundImage: `url("${src}")`,
@@ -110,11 +116,8 @@ function RevealImage({ src, index = 0, style }: { src: string; index?: number; s
 }
 
 export default function PressPage() {
-  const [ref, seen] = useReveal<HTMLDivElement>();
-  const [refFeature, seenFeature] = useReveal<HTMLDivElement>();
-  const cols = useCols();
-  // The row spans only mean anything in the 6-column track; once collapsed to '1fr' the tiles carry their own ratio.
-  const compact = useCompact();
+  const [ref, seen] = useReveal<HTMLElement>();
+  const [refFeature, seenFeature] = useReveal<HTMLElement>();
 
   return (
     <>
@@ -174,16 +177,7 @@ export default function PressPage() {
         </div>
 
         {/* Lower deck: standfirst + clickable lead-story preview card */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1fr 1fr'),
-            gap: 56,
-            paddingTop: 28,
-            paddingBottom: 36,
-            borderTop: `1px solid ${color.ink}`,
-            marginTop: 96
-          }}>
+        <Grid cols="1fr 1fr" gap={56} style={{ paddingTop: 28, paddingBottom: 36, borderTop: `1px solid ${color.ink}`, marginTop: 96 }}>
           <div>
             <Eyebrow size="sm" opacity={0.65} style={{ letterSpacing: '0.26em', marginBottom: 18 }}>
               Awards · Editorial · Interviews · Features
@@ -214,9 +208,10 @@ export default function PressPage() {
                 window.scrollTo({ top, behavior: 'smooth' });
               }
             }}
+            className="grid-cols-[1fr] lg:grid-cols-[1fr_1.2fr]"
             style={{
+              // Inline because the unlayered phone rule for `a` in globals.css outranks the `grid` utility.
               display: 'grid',
-              gridTemplateColumns: cols('1fr 1.2fr'),
               gap: 24,
               borderTop: `1px solid ${color.hairline}`,
               borderBottom: `1px solid ${color.hairline}`,
@@ -248,18 +243,17 @@ export default function PressPage() {
               </Eyebrow>
             </div>
           </a>
-        </div>
+        </Grid>
       </Section>
 
       {/* Stellar Awards intro */}
       <Section id="sec-stellar" padTop="sm" padBottom="xxs" style={{ borderBottom: `1px solid ${color.hairline}`, scrollMarginTop: 24 }}>
-        <div
+        <Grid
           ref={ref}
+          cols="0.9fr 1.6fr"
+          gap={80}
+          alignItems="baseline"
           style={{
-            display: 'grid',
-            gridTemplateColumns: cols('0.9fr 1.6fr'),
-            gap: 80,
-            alignItems: 'baseline',
             opacity: seen ? 1 : 0,
             transform: seen ? 'translateY(0)' : 'translateY(28px)',
             transition: `all ${motion.durXSlow} ${motion.ease}`
@@ -301,12 +295,12 @@ export default function PressPage() {
               Builders — a close collaboration on the exterior vision, with the studio leading the kitchen design and interior detailing.
             </p>
           </div>
-        </div>
+        </Grid>
       </Section>
 
       {/* Award cards */}
       <Section padY="xs" style={{ borderBottom: `1px solid ${color.hairline}` }}>
-        <div style={{ display: 'grid', gridTemplateColumns: cols('repeat(2, 1fr)'), gap: 60 }}>
+        <Grid cols="repeat(2, 1fr)" gap={60}>
           {AWARDS.map((a, i) => (
             <article key={a.category} style={{ display: 'flex', flexDirection: 'column' }}>
               <RevealImage src={a.img} index={i} style={{ aspectRatio: '4/5', marginBottom: 32 }} />
@@ -335,7 +329,7 @@ export default function PressPage() {
               {a.caption && <p style={{ ...text.bodySm, fontSize: 15.5, lineHeight: 1.65, maxWidth: '42ch' }}>{a.caption}</p>}
             </article>
           ))}
-        </div>
+        </Grid>
         <Eyebrow size="sm" style={{ marginTop: 32, letterSpacing: '0.22em' }}>
           Design by Laurel Leaf Design Studio · Built with Southern State Builders
         </Eyebrow>
@@ -348,14 +342,7 @@ export default function PressPage() {
           background: 'rgba(31,58,50,0.04)',
           borderBottom: `1px solid ${color.hairline}`
         }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1.2fr 1fr'),
-            gap: 80,
-            alignItems: 'end',
-            marginBottom: 70
-          }}>
+        <Grid cols="1.2fr 1fr" gap={80} alignItems="end" style={{ marginBottom: 70 }}>
           <div>
             <Eyebrow style={{ marginBottom: 22 }}>— Project · The award-winning home</Eyebrow>
             <h2
@@ -375,25 +362,18 @@ export default function PressPage() {
             A small selection from the project — the elevation that took Best Curb Appeal, the kitchen that took Best Kitchen, and the
             interior detailing around them.
           </p>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: cols('repeat(6, 1fr)'), gap: 16, gridAutoRows: compact ? 'auto' : '160px' }}>
-          {GALLERY.map((src, i) => {
-            const l = GALLERY_LAYOUTS[i] ?? { col: 'span 2', row: 'span 3' };
-            return (
-              <RevealImage
-                key={src + i}
-                src={src}
-                // The first two tiles are their own row; the stagger restarts on the row of three below.
-                index={i < 2 ? i : i - 2}
-                style={{
-                  gridColumn: compact ? 'auto' : l.col,
-                  gridRow: compact ? 'auto' : l.row,
-                  aspectRatio: compact ? '4/5' : undefined
-                }}
-              />
-            );
-          })}
-        </div>
+        </Grid>
+        <Grid cols="repeat(6, 1fr)" gap={16} className="lg:auto-rows-[160px]">
+          {GALLERY.map((src, i) => (
+            <RevealImage
+              key={src + i}
+              src={src}
+              // The first two tiles are their own row; the stagger restarts on the row of three below.
+              index={i < 2 ? i : i - 2}
+              className={i < 2 ? LARGE_TILE : SMALL_TILE}
+            />
+          ))}
+        </Grid>
         <Eyebrow size="sm" style={{ marginTop: 32, letterSpacing: '0.22em' }}>
           Design: Laurel Leaf Design Studio · Builder: Southern State Builders · @laurelleafdesignstudio
         </Eyebrow>
@@ -402,13 +382,12 @@ export default function PressPage() {
       {/* Magazine feature — Aiken Hound & Home, Winter 2024 */}
       <Section id="sec-magazine" padTop="xxs" padBottom="none" style={{ scrollMarginTop: 'var(--scroll-offset)' }}>
         <Eyebrow style={{ marginBottom: 60 }}>— Editorial · Winter 2024</Eyebrow>
-        <div
+        <Grid
           ref={refFeature}
+          cols="0.9fr 1.6fr"
+          gap={80}
+          alignItems="start"
           style={{
-            display: 'grid',
-            gridTemplateColumns: cols('0.9fr 1.6fr'),
-            gap: 80,
-            alignItems: 'start',
             opacity: seenFeature ? 1 : 0,
             transform: seenFeature ? 'translateY(0)' : 'translateY(28px)',
             transition: `all ${motion.durXSlow} ${motion.ease}`
@@ -450,14 +429,14 @@ export default function PressPage() {
               freestanding tub set where it could become the room&apos;s centre of gravity.
             </p>
           </div>
-        </div>
+        </Grid>
       </Section>
 
       {/* The reader sits outside <Section> — a full-bleed pinned stage, not a padded block. */}
       <MagazineReader pages={MAGAZINE_PAGES} />
 
       <Section padTop="xs" padBottom="sm">
-        <div style={{ display: 'grid', gridTemplateColumns: cols('0.85fr 1.15fr'), gap: 80, alignItems: 'center' }}>
+        <Grid cols="0.85fr 1.15fr" gap={80} alignItems="center">
           <RevealImage src={pressImg('magazine/portrait.jpg')} style={{ aspectRatio: '2/3' }} />
           <div>
             <Eyebrow style={{ marginBottom: 26, letterSpacing: '0.26em' }}>— The feature</Eyebrow>
@@ -474,14 +453,8 @@ export default function PressPage() {
               {FEATURE_META.map(([k, v]) => (
                 <li
                   key={k}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: cols('160px 1fr'),
-                    gap: 24,
-                    paddingBottom: 14,
-                    borderBottom: `1px solid ${color.hairline}`,
-                    alignItems: 'baseline'
-                  }}>
+                  className="grid grid-cols-[1fr] lg:grid-cols-[160px_1fr]"
+                  style={{ gap: 24, paddingBottom: 14, borderBottom: `1px solid ${color.hairline}`, alignItems: 'baseline' }}>
                   <Eyebrow as="span" size="sm" opacity={0.6} style={{ letterSpacing: '0.22em' }}>
                     {k}
                   </Eyebrow>
@@ -495,7 +468,7 @@ export default function PressPage() {
               Photography by River Magnolia Photography
             </Eyebrow>
           </div>
-        </div>
+        </Grid>
       </Section>
     </>
   );

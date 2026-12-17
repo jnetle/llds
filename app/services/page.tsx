@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
-import { useCols } from '@/hooks/useCompact';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
 import { color, motion, text } from '@/lib/tokens';
 
@@ -196,10 +196,9 @@ const Dash = () => (
 );
 
 export default function ServicesPage() {
-  const [refScope, seenScope] = useReveal<HTMLDivElement>();
+  const [refScope, seenScope] = useReveal<HTMLElement>();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
-  const cols = useCols();
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -330,14 +329,7 @@ export default function ServicesPage() {
 
       {/* Services — Our Role */}
       <Section id="sec-services" padY="sm" style={{ borderBottom: `1px solid ${color.hairline}`, scrollMarginTop: 70 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1.2fr 1fr'),
-            gap: 80,
-            alignItems: 'end',
-            marginBottom: 90
-          }}>
+        <Grid cols="1.2fr 1fr" gap={80} alignItems="end" style={{ marginBottom: 90 }}>
           <div>
             <Eyebrow style={{ marginBottom: 24 }}>— Services</Eyebrow>
             <h2
@@ -365,16 +357,10 @@ export default function ServicesPage() {
               backgroundPosition: 'center'
             }}
           />
-        </div>
+        </Grid>
 
         <Eyebrow style={{ marginBottom: 36 }}>— Our role includes</Eyebrow>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('repeat(3, 1fr)'),
-            gap: 0,
-            borderTop: `1px solid ${color.hairline}`
-          }}>
+        <Grid cols="repeat(3, 1fr)" style={{ borderTop: `1px solid ${color.hairline}` }}>
           {ROLE.map((s, i) => (
             <article
               key={s.num}
@@ -407,18 +393,17 @@ export default function ServicesPage() {
               </div>
             </article>
           ))}
-        </div>
+        </Grid>
       </Section>
 
       {/* Scope */}
       <Section id="sec-scope" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 90 }}>
-        <div
+        <Grid
           ref={refScope}
+          cols="1.2fr 1fr"
+          gap={80}
+          alignItems="start"
           style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1.2fr 1fr'),
-            gap: 80,
-            alignItems: 'start',
             marginBottom: 90,
             opacity: seenScope ? 1 : 0,
             transform: seenScope ? 'translateY(0)' : 'translateY(30px)',
@@ -451,9 +436,9 @@ export default function ServicesPage() {
               backgroundPosition: 'center'
             }}
           />
-        </div>
+        </Grid>
 
-        <div style={{ display: 'grid', gridTemplateColumns: cols('repeat(2, 1fr)'), gap: '0 80px' }}>
+        <Grid cols="repeat(2, 1fr)" rowGap={0} columnGap={80}>
           {SCOPE.map((cat, i) => (
             <div
               key={cat.h}
@@ -483,7 +468,7 @@ export default function ServicesPage() {
               </ul>
             </div>
           ))}
-        </div>
+        </Grid>
 
         <div
           style={{
@@ -531,19 +516,18 @@ export default function ServicesPage() {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: cols('1.1fr 1fr'), gap: 90, alignItems: 'start' }}>
+        <Grid cols="1.1fr 1fr" gap={90} alignItems="start">
           <div style={{ display: 'grid', gap: 0 }}>
             {DELIVERABLES.map((d, i) => (
-              <div
+              <Grid
                 key={d.h}
+                cols="60px 1fr"
+                gap={30}
+                alignItems="start"
                 style={{
                   borderTop: `1px solid ${color.hairline}`,
                   borderBottom: i === DELIVERABLES.length - 1 ? `1px solid ${color.hairline}` : 'none',
-                  padding: '32px 0 36px',
-                  display: 'grid',
-                  gridTemplateColumns: cols('60px 1fr'),
-                  gap: 30,
-                  alignItems: 'start'
+                  padding: '32px 0 36px'
                 }}>
                 <Eyebrow size="sm" style={{ paddingTop: 6 }}>
                   0{i + 1}
@@ -583,7 +567,7 @@ export default function ServicesPage() {
                     </p>
                   )}
                 </div>
-              </div>
+              </Grid>
             ))}
           </div>
 
@@ -605,7 +589,7 @@ export default function ServicesPage() {
               }}
             />
           </div>
-        </div>
+        </Grid>
 
         <div style={{ marginTop: 100, paddingTop: 50, borderTop: `1px solid ${color.ink}`, textAlign: 'center' }}>
           <p
@@ -627,14 +611,7 @@ export default function ServicesPage() {
 
       {/* Process */}
       <Section id="sec-process" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 70 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1fr 1.5fr'),
-            gap: 80,
-            alignItems: 'end',
-            marginBottom: 100
-          }}>
+        <Grid cols="1fr 1.5fr" gap={80} alignItems="end" style={{ marginBottom: 100 }}>
           <div>
             <Eyebrow style={{ marginBottom: 22 }}>— Process</Eyebrow>
             <h2
@@ -654,20 +631,14 @@ export default function ServicesPage() {
             Our process is designed to establish direction early, finalize decisions efficiently, and support the project through
             construction with clarity and consistency.
           </p>
-        </div>
+        </Grid>
 
         <div style={{ display: 'grid', gap: 0 }}>
           {PROCESS.map(step => (
             <article
               key={step.n}
-              style={{
-                borderTop: `1px solid ${color.hairline}`,
-                padding: '54px 0 60px',
-                display: 'grid',
-                gridTemplateColumns: cols('160px 1fr 1.4fr'),
-                gap: 60,
-                alignItems: 'start'
-              }}>
+              className="grid grid-cols-[1fr] lg:grid-cols-[160px_1fr_1.4fr]"
+              style={{ borderTop: `1px solid ${color.hairline}`, padding: '54px 0 60px', gap: 60, alignItems: 'start' }}>
               <div
                 className="serif"
                 style={{
@@ -735,14 +706,7 @@ export default function ServicesPage() {
 
       {/* The Difference */}
       <Section id="sec-difference" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 70 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: cols('1fr 1fr'),
-            gap: 90,
-            alignItems: 'start',
-            marginBottom: 90
-          }}>
+        <Grid cols="1fr 1fr" gap={90} alignItems="start" style={{ marginBottom: 90 }}>
           <div>
             <Eyebrow style={{ marginBottom: 22 }}>— The Difference</Eyebrow>
             <h2
@@ -777,19 +741,13 @@ export default function ServicesPage() {
               backgroundPosition: 'center'
             }}
           />
-        </div>
+        </Grid>
 
         <div style={{ padding: '54px 56px', background: color.bg, border: `1px solid ${color.hairline}` }}>
           <h3 className="micro" style={{ marginBottom: 32, marginTop: 0, letterSpacing: '0.22em' }}>
             What Sets Our Process Apart
           </h3>
-          <ul
-            style={{
-              listStyle: 'none',
-              display: 'grid',
-              gridTemplateColumns: cols('repeat(2, 1fr)'),
-              gap: '20px 56px'
-            }}>
+          <Grid as="ul" cols="repeat(2, 1fr)" rowGap={20} columnGap={56} style={{ listStyle: 'none' }}>
             {DIFFERENCE_POINTS.map(p => (
               <li
                 key={p}
@@ -814,17 +772,9 @@ export default function ServicesPage() {
                 {p}
               </li>
             ))}
-          </ul>
+          </Grid>
 
-          <div
-            style={{
-              marginTop: 50,
-              paddingTop: 36,
-              borderTop: `1px solid ${color.hairline}`,
-              display: 'grid',
-              gridTemplateColumns: cols('1fr 1fr'),
-              gap: 50
-            }}>
+          <Grid cols="1fr 1fr" gap={50} style={{ marginTop: 50, paddingTop: 36, borderTop: `1px solid ${color.hairline}` }}>
             <div>
               <h4 className="micro" style={{ marginBottom: 16, marginTop: 0, letterSpacing: '0.22em' }}>
                 The Result
@@ -841,7 +791,7 @@ export default function ServicesPage() {
                 A process that feels guided, organized, and thoughtfully handled from beginning to end.
               </p>
             </div>
-          </div>
+          </Grid>
         </div>
 
         <div style={{ marginTop: 80, paddingTop: 50, borderTop: `1px solid ${color.ink}`, textAlign: 'center' }}>
@@ -879,7 +829,7 @@ export default function ServicesPage() {
           Next Steps
         </h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: cols('1fr 1.1fr'), gap: 100, alignItems: 'start' }}>
+        <Grid cols="1fr 1.1fr" gap={100} alignItems="start">
           <div style={{ display: 'grid', gap: 22, fontSize: 17, lineHeight: 1.75, color: color.inkSoft, maxWidth: '46ch' }}>
             <p>Creating a home is a thoughtful process, one that should feel both inspired and well guided from the very beginning.</p>
             <p>
@@ -928,7 +878,7 @@ export default function ServicesPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: cols('1fr 1fr'), gap: 18 }}>
+          <Grid cols="1fr 1fr" gap={18}>
             <div
               style={{
                 aspectRatio: '4/5',
@@ -946,8 +896,8 @@ export default function ServicesPage() {
                 backgroundPosition: 'center'
               }}
             />
-          </div>
-        </div>
+          </Grid>
+        </Grid>
       </Section>
 
       {/* CTA */}
