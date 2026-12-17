@@ -3,7 +3,7 @@
  *
  * A piece exists so a credit line on a project frame has somewhere to point. It is *not* a product listing: there is
  * no price here, no stock, and nothing to check out. A visitor asks for it, the studio quotes it, and the order is
- * placed on the trade account — see `app/pieces/actions.ts`.
+ * placed on the trade account.
  *
  * **Do not add a `price` field.** Trade pricing is confidential under the studio's trade agreement, and many of the
  * brands carried enforce a minimum advertised price. Naming a brand is ordinary editorial practice; publishing a

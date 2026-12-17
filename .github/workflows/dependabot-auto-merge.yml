@@ -7,8 +7,7 @@ name: Dependabot auto-merge
 #
 # Low risk:
 #   - any patch bump, and minor bumps of dev dependencies or GitHub Actions
-#   - minor bumps of runtime dependencies, EXCEPT the framework (next, react) and @react-pdf/renderer, whose failures
-#     show up only on Vercel (see AGENTS.md § Inquiry form)
+#   - minor bumps of runtime dependencies, EXCEPT the framework (next, react)
 #   - never a major bump, and never a minor bump of a 0.x package (semver allows breaking changes there)
 # Everything else is labelled `needs-review` and left for a human (or the dependabot-merger Claude agent, which
 # reports on them).
@@ -54,14 +53,14 @@ jobs:
           fi
           # Grouped PRs report the highest update-type in the group and a comma-separated name list.
           # Matches are re-joined onto one line: a `key=value` write to GITHUB_OUTPUT fails the job on a newline.
-          framework=$(echo "$NAMES" | tr ',' '\n' | sed 's/^ *//' | { grep -Ex 'next|@next/.*|eslint-config-next|react|react-dom|@react-pdf/renderer' || true; } | paste -sd, - | sed 's/,/, /g')
+          framework=$(echo "$NAMES" | tr ',' '\n' | sed 's/^ *//' | { grep -Ex 'next|@next/.*|eslint-config-next|react|react-dom' || true; } | paste -sd, - | sed 's/,/, /g')
           case "$UPDATE_TYPE" in
             version-update:semver-patch)
               low=true ;;
             version-update:semver-minor)
               if [[ "$PREV" == 0.* ]]; then reason="minor bump of a 0.x package"
               elif [[ "$ECOSYSTEM" == "github_actions" || "$DEP_TYPE" == "direct:development" ]]; then low=true
-              elif [[ -n "$framework" ]]; then reason="minor bump of framework/PDF dependency: $framework"
+              elif [[ -n "$framework" ]]; then reason="minor bump of framework dependency: $framework"
               else low=true; fi ;;
             version-update:semver-major)
               reason="major version bump" ;;
