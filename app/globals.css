@@ -1262,16 +1262,26 @@ a {
 
 /* ── Lightbox ──────────────────────────────────────────────────────────────── */
 
+/* A modal <dialog>: it sits in the top layer, so it needs no z-index, but the browser's default box has to be undone. */
 .mag-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   padding: 5svh 6vw;
   background: color-mix(in srgb, var(--navy) 94%, transparent);
   backdrop-filter: blur(8px);
   animation: mag-fade var(--dur-fast) var(--ease-elegant) both;
+}
+
+.mag-lightbox::backdrop {
+  background: none;
 }
 
 @keyframes mag-fade {
@@ -1437,7 +1447,7 @@ a {
    BACK TO TOP — floating action button (components/ScrollToTop.tsx)
 
    Bottom-right, above the page and under both overlays (mobile nav 100,
-   magazine lightbox 200). Visibility rides `data-visible` rather than an inline
+   magazine lightbox in the top layer). Visibility rides `data-visible` rather than an inline
    style so the reduced-motion and no-JS cases can be handled here, in CSS —
    a JS branch would render the animated state first and swap after hydrate.
    ──────────────────────────────────────────────────────────────────────────── */
