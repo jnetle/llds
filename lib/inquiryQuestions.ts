@@ -4,9 +4,8 @@ import type { InquiryInput } from './inquirySchema';
 export type AnswerKey = Exclude<keyof InquiryInput, 'website'>;
 
 /**
- * The question text for each field. The form UI and the ClickUp task body both read from here, so a lead is labelled
- * with the exact words the client was asked. The `Record<AnswerKey, string>` annotation is load-bearing: a schema
- * field with no question here is a `tsc` error rather than a silently unlabelled answer.
+ * The question text for each field, which the form labels read from. The `Record<AnswerKey, string>` annotation is
+ * load-bearing: a schema field with no question here is a `tsc` error rather than an unlabelled input.
  */
 export const QUESTIONS: Record<AnswerKey, string> = {
   // 01 — Contact Information
@@ -17,7 +16,6 @@ export const QUESTIONS: Record<AnswerKey, string> = {
   // 02 — Project Overview
   address: 'Project address',
   projectType: 'What type of project are you planning? — select all that apply',
-  // A placeholder in the form, so it needs standalone wording for the task body.
   projectTypeOther: 'Other project type',
   areas: 'What areas are included? — select all that apply',
   size: 'Approximate size of the home or area involved',
@@ -57,7 +55,7 @@ export const QUESTIONS: Record<AnswerKey, string> = {
 
   // 09 — Style + Priorities
   style: 'How would you describe your style?',
-  // The form appends a live "(n/3)" counter; the stored copy is the question itself.
+  // The form appends a live "(n/3)" counter; this is the question itself.
   priorities: 'Top priorities for this project — select up to three',
 
   // 10 — Communication + Process
@@ -67,36 +65,3 @@ export const QUESTIONS: Record<AnswerKey, string> = {
   anythingElse: "Is there anything else you'd like us to know about your project?",
   howHeard: 'How did you hear about Laurel Leaf Design Studio?'
 };
-
-export type InquiryBand = {
-  numeral: string;
-  label: string;
-  keys: readonly AnswerKey[];
-};
-
-/** Render order for the ClickUp task body, mirroring the `<FormBand>` sequence in app/inquire/page.tsx. */
-export const INQUIRY_BANDS: readonly InquiryBand[] = [
-  { numeral: '01', label: 'Contact Information', keys: ['name', 'email', 'phone'] },
-  {
-    numeral: '02',
-    label: 'Project Overview',
-    keys: ['address', 'projectType', 'projectTypeOther', 'areas', 'size', 'description']
-  },
-  { numeral: '03', label: 'Project Team + Readiness', keys: ['builder', 'builderName', 'plans'] },
-  { numeral: '04', label: 'Timeline', keys: ['beginTime', 'completion', 'deadlines'] },
-  {
-    numeral: '05',
-    label: 'Project Experience',
-    keys: ['builtBefore', 'builtBeforeNote', 'workedDesigner', 'workedDesignerNote']
-  },
-  { numeral: '06', label: 'Investment', keys: ['investment', 'designBudgetAllocated', 'designInvestment'] },
-  { numeral: '07', label: 'Project Approach', keys: ['builderApproach', 'designSupport'] },
-  {
-    numeral: '08',
-    label: 'Decision-Making + Expectations',
-    keys: ['decisionMaker', 'decisionComfort', 'openToRecs', 'involvement', 'changesApproach']
-  },
-  { numeral: '09', label: 'Style + Priorities', keys: ['style', 'priorities'] },
-  { numeral: '10', label: 'Communication + Process', keys: ['structuredComm'] },
-  { numeral: '11', label: 'Final Details', keys: ['anythingElse', 'howHeard'] }
-];

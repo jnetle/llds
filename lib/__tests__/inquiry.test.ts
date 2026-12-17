@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { inquirySchema, type InquiryInput } from '../inquirySchema';
-import { QUESTIONS } from '../inquiryQuestions';
-import { normalizeAnswers, toAnswerBands, toFullMarkdown } from '../inquiryPayload';
-import { confirmationHtml, confirmationText } from '../inquiryEmail';
 import { pieceRequestSchema } from '../pieceRequestSchema';
-import { renderInquiryPdf } from '../pdf/inquiryDocument';
+import { submitInquiry } from '@/app/inquire/actions';
+import { requestPiece } from '@/app/pieces/actions';
 
-// These tests exist mainly as a dependency tripwire. The inquiry pipeline is the only part of the site that runs
-// zod and @react-pdf/renderer at request time, and a dependency bump that breaks either one surfaces only on a real
-// submission. A Dependabot PR has to pass these before it can be merged.
-
-const SUBMITTED_AT = '2026-08-15T14:30:00.000Z';
+// A dependency tripwire: the form actions are the only code that runs zod at request time, so a bump that breaks it
+// would otherwise surface only on a real submission.
 
 const VALID: InquiryInput = {
   name: "D'Angelo Jones",
@@ -90,30 +85,19 @@ describe('pieceRequestSchema', () => {
   });
 });
 
-describe('inquiry payload', () => {
-  it('answers every question', () => {
-    const answers = normalizeAnswers(VALID);
-    expect(Object.keys(answers).sort()).toEqual(Object.keys(QUESTIONS).sort());
-  });
-
-  it('renders the full markdown with the visitor’s answers', () => {
-    const md = toFullMarkdown(VALID, SUBMITTED_AT);
-    expect(md).toContain('jane@example.com');
-    expect(toAnswerBands(VALID).length).toBeGreaterThan(0);
-  });
-});
-
-describe('confirmation email', () => {
-  it('escapes the name in HTML and leaves it raw in text', () => {
-    expect(confirmationHtml(VALID, SUBMITTED_AT)).not.toContain("D'Angelo,");
-    expect(confirmationText(VALID, SUBMITTED_AT)).toContain("D'Angelo,");
-  });
-});
-
-describe('inquiry PDF', () => {
-  it('renders a non-trivial PDF', { timeout: 30_000 }, async () => {
-    const pdf = await renderInquiryPdf(VALID, SUBMITTED_AT);
-    expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
-    expect(pdf.length).toBeGreaterThan(5_000);
+describe('form actions', () => {
+  it('never report success while submissions are not stored', async () => {
+    const request = {
+      pieceSlug: 'x',
+      name: 'Jane',
+      email: 'jane@example.com',
+      phone: '',
+      quantity: '',
+      deliverTo: '',
+      notes: '',
+      website: ''
+    };
+    expect(await submitInquiry(VALID)).toMatchObject({ ok: false, error: expect.stringContaining('not sent') });
+    expect(await requestPiece(request)).toMatchObject({ ok: false, error: expect.stringContaining('not sent') });
   });
 });

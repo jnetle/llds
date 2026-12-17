@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site';
 import { gaMeasurementId } from '@/lib/env';
 
 /** Bump when the substance below changes, not for a typo. */
-const UPDATED = 'September 3, 2026';
+const UPDATED = 'December 17, 2026';
 
 /** Prose measure, narrower than the site's usual 1100 — this page is read, not scanned. */
 const MEASURE = 720;
@@ -88,22 +88,15 @@ export default function PrivacyPage() {
 
         <Clause title="What you give us">
           <Prose>
-            The <TextLink href="/inquire">inquiry form</TextLink> is the only place this site asks you for anything. It collects your name
-            and email address, your phone number if you choose to give one, and your answers about the project — the property, the scope,
-            the budget range, the timeline, and your preferences.
-          </Prose>
-          <Prose>
-            A submission is filed to the studio&rsquo;s project management system so we can read and reply to it, and a copy of your answers
-            is emailed back to the address you gave as confirmation. We use it to answer your inquiry and, if we go on to work together, to
-            run the project. Nothing about it is automated beyond that — a person reads every one.
+            The <TextLink href="/inquire">inquiry form</TextLink> is not accepting submissions yet. If you fill it in and press send, your
+            answers are checked for completeness, but they are not saved, emailed, or passed to anyone.
           </Prose>
         </Clause>
 
         <Clause title="What is collected automatically">
           <Prose>
-            Our host keeps standard server logs — IP address, browser, and the page requested — for security and troubleshooting. The
-            inquiry form also holds your IP address in memory for about an hour after a submission, purely to limit how many confirmation
-            emails a single sender can trigger. Neither is used to identify you.
+            Our host keeps standard server logs — IP address, browser, and the page requested — for security and troubleshooting. They are
+            not used to identify you.
           </Prose>
           {analyticsEnabled && (
             <Prose>
@@ -138,9 +131,8 @@ export default function PrivacyPage() {
 
         <Clause title="Who else handles it">
           <Prose>
-            Running the site and answering an inquiry involves a few outside services, each seeing only what its job requires: the host that
-            serves these pages, the network that delivers the photography, the system where an inquiry is filed as a project record, and the
-            service that sends your confirmation email.
+            Running the site involves a few outside services, each seeing only what its job requires: the host that serves these pages and
+            the network that delivers the photography.
           </Prose>
           {analyticsEnabled && <Prose>Site measurement is Google Analytics, as described above.</Prose>}
           <Prose>
@@ -159,7 +151,7 @@ export default function PrivacyPage() {
               ...(analyticsEnabled
                 ? [{ term: 'Analytics', body: 'is retained by Google for no more than 14 months, then deleted automatically.' }]
                 : []),
-              { term: 'Server logs and rate-limit records', body: 'are short-lived — hours, not months.' }
+              { term: 'Server logs', body: 'are short-lived — hours, not months.' }
             ]}
           />
         </Clause>

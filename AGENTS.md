@@ -26,13 +26,12 @@ a missing route (expects 404). The sitemap is the route list, so publishing a pr
 no extra work. Branch protection on `main` requires `verify` and requires PR branches to be up to date. If you
 rename the job, update the protection rule too, or the branch silently loses its gate.
 
-`lib/__tests__/inquiry.test.ts` acts mostly as a dependency tripwire. The inquiry pipeline is the only code that runs
-zod and `@react-pdf/renderer` at request time, and a bump that breaks either would otherwise first show up on a real
-lead's submission.
+`lib/__tests__/inquiry.test.ts` acts mostly as a dependency tripwire. The two form actions are the only code that runs
+zod at request time, and a bump that breaks it would otherwise first show up on a real submission.
 
 **Dependabot PRs merge themselves when they are low risk.** `dependabot-auto-merge.yml` classifies each PR and enables
 squash auto-merge for patch bumps, minor bumps of dev dependencies and Actions, and minor bumps of runtime
-dependencies other than `next`/`react`/`@react-pdf/renderer`. Majors, 0.x minors, and framework minors get a
+dependencies other than `next`/`react`. Majors, 0.x minors, and framework minors get a
 `needs-review` label instead. Dependabot rebases only conflicting PRs, not ones that are merely behind, so
 `dependabot-update-branches.yml` runs every 20 minutes and updates one behind PR at a time. It also dispatches CI
 itself, because a push made with `GITHUB_TOKEN` does not trigger `pull_request` workflows. The same run deletes the
@@ -201,50 +200,15 @@ CSS Modules are available and unused. They're the right tool if a component ever
 
 ESLint uses the flat config format (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`. The legacy `.eslintrc` format is not used.
 
-## Inquiry form → ClickUp + confirmation email
+## Forms — submissions currently go nowhere
 
-`/inquire` and `/pieces/<slug>` are the only routes with a server round-trip, and `app/inquire/actions.ts` and `app/pieces/actions.ts` are the only `'use server'` files in the repo. An inquiry submission becomes **one ClickUp task with a PDF attached**, and then **one confirmation email to the visitor**.
+`/inquire` and `/pieces/<slug>` are the only routes with a server round-trip, and `app/inquire/actions.ts` and `app/pieces/actions.ts` are the only `'use server'` files in the repo. The ClickUp, PDF and confirmation-email pipeline was removed and its replacement is undecided, so **both actions validate and then return an error saying nothing was sent**. Never return `{ ok: true }` before a submission is actually stored: it shows the visitor a "received" panel for a lead nobody has. When a destination lands, update `app/privacy/page.tsx` in the same change, and silently drop submissions whose `website` honeypot is filled.
 
-The piece request form is the same shape with **both the PDF and the confirmation email removed** — it becomes one ClickUp task and nothing else, in its own list (`CLICKUP_PIECES_LIST_ID`, falling back to `CLICKUP_LIST_ID` so an unset value misfiles a lead rather than losing one). It reuses `lib/clickup.ts` unchanged. Dropping the email also drops the only reason it had to rate-limit, so **nothing throttles it**: the visitor's acknowledgement is the success panel, which reads their address back to them because nothing else will tell them they mistyped it. `app/pieces/actions.ts` documents the trade and names the commit to recover the email from. Everything below describes the inquiry. Needs `CLICKUP_API_TOKEN` (a `pk_…` personal token, sent bare in `Authorization` — no `Bearer`) and `CLICKUP_LIST_ID`; the email additionally needs `RESEND_API_KEY` and `INQUIRY_FROM_EMAIL`.
-
-The order in `submitInquiry` is load-bearing: **render the PDF first**, then create the task, then attach. Rendering is local and can fail; doing it before anything is written means the description is chosen once, with certainty, and there is no state where both the PDF and the answers are missing.
-
-- PDF renders → task gets `toSummaryMarkdown` (contact, type, budget, timeline) and the PDF carries all 34 answers
-- PDF fails → task gets `toFullMarkdown` instead, so nothing is lost
-- PDF renders but the upload fails → the description is rewritten to `toFullMarkdown` via `updateTaskDescription`
-
-Only a failed _task creation_ fails the submission; the visitor then gets a retry prompt rather than a false success. There are no ClickUp custom fields in play, so this works against any list without setup. Statuses and notifications live in ClickUp (watch the list, or an Automation on task-created) — no code owns them.
-
-**The PDF** (`lib/pdf/inquiryDocument.tsx`) is `@react-pdf/renderer`, chosen because it handles wrapping and pagination across ~34 variable-length answers. Three things there are easy to break:
-
-- **Fonts are registered from a local path, never a URL.** react-pdf resolves `src` at render time and a network fetch there is a documented serverless cold-start failure that silently falls back to Helvetica. The TTFs are committed under `lib/pdf/fonts/` (SIL OFL, licenses alongside) and `next.config.ts` lists them plus `logo-long-navy.png` in `outputFileTracingIncludes` — nothing imports those files, so Vercel's tracer cannot find them on its own. **This fails only on Vercel, never locally.** If a deployed PDF looks wrong, check tracing first.
-- **`fontFamily` does not inherit from a `View` to its `Text` children.** Setting it on a wrapper silently falls back. Put it on the `Text`.
-- The brand hexes are written literally in that file. `lib/tokens.ts` resolves everything through CSS custom properties, and a PDF has no CSSOM.
-
-**The confirmation email** goes out last, in `sendConfirmation` at the bottom of `app/inquire/actions.ts`. The ordering is the same kind of rule as the PDF's: the mail tells the visitor their inquiry arrived, so it must not be sent before the task exists — and once the task exists the lead is safe, so **a send failure is logged and nothing more**, exactly like the attachment upload. Missing config is a _skip_, not an error, unlike the ClickUp guard above it: unset is the correct state in dev and on Preview.
-
-- It is scheduled with **`after()` from `next/server`**, not awaited inline, so the visitor's success panel is never held open for a Resend round-trip that can run to the full 10s timeout. Use `after` rather than a bare un-awaited promise — the serverless function can be frozen the moment the response is sent, which would drop the send silently.
-- **The send is throttled; the ClickUp write is not.** `to:` is an address the submitter chose, so an unthrottled form lets anyone make the verified studio domain mail a stranger, and burn the 100/day ceiling so real confirmations stop. `mayEmail` in `app/inquire/actions.ts` caps sends per IP (3/hour) and per recipient (2/hour) via `lib/rateLimit.ts` — two dimensions because they stop different attacks. Deliberately nothing throttles the task creation: **losing a real lead is the worst outcome this form has**, so a throttled resubmission still reaches the studio and only skips the second email.
-- `lib/rateLimit.ts` is a rolling window in module memory, so each serverless instance counts separately and the real ceiling is the limit times the warm-instance count. That hole is accepted on purpose — it stops naive scripts without a Redis dependency or a per-request network hop, on a form that sees a handful of submissions a week. Swap it for `@upstash/ratelimit` if the threat ever becomes distributed; `allow()` has the same shape.
-- **`sendConfirmation` wraps its whole body in try/catch, and that is load-bearing.** `sendEmail` guards only its own `fetch`; rendering the bodies is local work that can throw on its own — `absoluteUrl()` raises `TypeError: Invalid URL` if `NEXT_PUBLIC_SITE_URL` is set without a scheme. Without the catch, that throw would escape a submission whose ClickUp task already exists, and the visitor's retry would file the lead twice.
-
-- `lib/email.ts` is a plain `fetch` to Resend's `POST /emails`, modelled on `lib/clickup.ts` — **no SDK, no new dependency**. Note the contrast in auth: Resend wants `Bearer`, ClickUp wants the token bare.
-- `lib/inquiryEmail.ts` builds the subject, HTML, and plain-text bodies. It is the **third** renderer in the repo with no CSSOM (after the PDF and `lib/og.tsx`), so the same two rules apply: brand hexes written literally, and inline `style` attributes only — no `<style>` block, no classes, no Tailwind. It also does not load Cormorant; a webfont in email silently falls back, so it uses a web-safe serif stack.
-- **It escapes what the PDF and markdown do not.** `toFullMarkdown` leaves answers unescaped because ClickUp renders them in a trusted context; the email interpolates the visitor's own name into HTML someone else's client will parse, so `lib/inquiryEmail.ts` has its own `esc()`. Don't reuse the markdown builders for a mail body.
-- Both `html` and `text` are always sent. The plain-text alternative is deliverability, not politeness, and matters most while the sending domain has no reputation.
-- Resend will not deliver to arbitrary recipients until the studio domain is DNS-verified (SPF + DKIM). The `onboarding@resend.dev` sandbox sender only reaches your own account address, so it cannot stand in for a real test.
-- **All the wording lives in one `COPY` object** at the top of `lib/inquiryEmail.ts`, and both the HTML and text builders render from it — so the two versions cannot drift. Two conventions: `<em>` is the only tag allowed in `headline` (stripped for the text part), and `{link}` in `body` becomes an anchor in HTML and a bare URL on its own line in text.
-- `esc()` is applied at the HTML call sites, never inside the shared helpers. `greeting()` in particular must return raw text: escaping it there renders `D'Angelo` as `D&#39;Angelo` in the plain-text part, which no client will decode.
-- **`/dev/email-preview` renders the template in the browser with hot reload** — `?format=text` for the plain-text part, `?name=…` to try a greeting. It 404s whenever `NODE_ENV` is `production`, which covers Vercel Preview as well as Production. Use it instead of submitting the form: a real submission writes a live ClickUp task and makes you answer 34 questions to see one copy change. Check a name with an apostrophe: it must stay raw in the text part. Piece requests send no email, so there is nothing here to preview for them.
-
-Adding or changing a question means four files, and TypeScript enforces three of them:
+Adding or changing a question means three files:
 
 - `lib/inquirySchema.ts` — the field, its validation, and any option list
-- `lib/inquiryQuestions.ts` — the question copy (`QUESTIONS`) and its band (`INQUIRY_BANDS`). `QUESTIONS` is a `Record<AnswerKey, string>`, so a schema field with no question text fails `tsc`
-- `lib/inquiryPayload.ts` — `normalizeAnswers` returns the same `Record`, so a new field fails `tsc` here too. Arrays get joined; conditionally-revealed fields get stripped when their gate is closed. `toAnswerBands` is the shape both the markdown and the PDF render from, so they cannot disagree about what was asked
-- `app/inquire/page.tsx` — the `defaultValues` entry (react-hook-form needs one per key) and the JSX. `<Field>` labels read from `QUESTIONS`, so the form and the ClickUp task always ask in the same words; band titles on `<FormBand>` are still literals and must match `INQUIRY_BANDS`
-
-`npm run typecheck` is what catches all of this — no script runs `tsc` implicitly, so run it before opening a PR.
+- `lib/inquiryQuestions.ts` — the question copy. `QUESTIONS` is a `Record<AnswerKey, string>`, so a schema field with no question text fails `tsc`
+- `app/inquire/page.tsx` — the `defaultValues` entry (react-hook-form needs one per key) and the JSX. `<Field>` labels read from `QUESTIONS`. Set `group` on a `<Field>` whose answers are buttons or radios
 
 ## SEO
 
@@ -288,10 +252,10 @@ says so, but `award` names the recipient — a fact the code cannot re-derive, s
 re-add it from the visible copy.
 
 **OG images** are generated by `ImageResponse` from a shared card in `lib/og.tsx`. Two
-constraints there mirror the inquiry PDF, for the same reason — neither renderer has a
+constraints there come from the renderer having no
 CSSOM: brand hexes are written literally (`lib/tokens.ts` resolves through CSS vars), and
-fonts are read from disk at module scope, never fetched. The TTFs are the same ones the
-PDF uses, and both OG routes are listed in `next.config.ts` `outputFileTracingIncludes`.
+fonts are read from disk at module scope, never fetched. The TTFs live in
+`lib/pdf/fonts/` (SIL OFL, licenses alongside), and every OG route is listed in `next.config.ts` `outputFileTracingIncludes`.
 **Nothing imports those files, so getting the tracing wrong fails only on Vercel** — the
 route 500s in production and renders perfectly in dev.
 

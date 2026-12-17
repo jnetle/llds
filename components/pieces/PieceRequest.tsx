@@ -68,7 +68,7 @@ const honeypotStyle: CSSProperties = {
  * photograph is answering a question, not commissioning a house. The 34-question form at `/inquire` is the other
  * conversation, and asking it here would lose every one of these.
  *
- * Nothing about pricing is collected or shown. The studio replies with a quote; see app/pieces/actions.ts.
+ * Nothing about pricing is collected or shown. The studio replies with a quote.
  */
 export function PieceRequest({ slug, pieceName }: { slug: string; pieceName: string }) {
   // The address the request was filed under, held so the success panel can read it back. Load-bearing now that no

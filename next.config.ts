@@ -8,16 +8,13 @@ const imageHosts = [DEFAULT_IMG_HOST, configuredImageHost].filter(
 );
 
 const nextConfig: NextConfig = {
-  // react-pdf and the OG routes read these TTFs (and the logo) from disk at render time, and nothing imports them, so
-  // the tracer cannot find them on its own. Getting this wrong fails ONLY on Vercel: the PDF renders in a fallback
-  // face and the OG routes 500, both while working perfectly in dev.
+  // The OG routes read these TTFs from disk at render time, and nothing imports them, so the tracer cannot find them
+  // on its own. Getting this wrong fails ONLY on Vercel: the routes 500 there while working perfectly in dev.
   outputFileTracingIncludes: {
-    '/inquire': ['./lib/pdf/fonts/**', './public/logo-long-navy.png'],
     '/opengraph-image': ['./lib/pdf/fonts/**'],
     '/projects/[slug]/opengraph-image': ['./lib/pdf/fonts/**'],
     '/pieces/[slug]/opengraph-image': ['./lib/pdf/fonts/**']
   },
-  serverExternalPackages: ['@react-pdf/renderer'],
   images: {
     // Next emits a srcset candidate per width and each unique (source, width, quality, format) is a billed
     // transformation, so widths nothing can use are pure waste. 2400 is last because it is exactly the source cap
