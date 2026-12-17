@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { PROJECTS, formatLocationLong, type Project } from '@/lib/projects';
+import type { Project } from '@/lib/projects';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { GalleryMasonry } from '@/components/project/GalleryMasonry';
@@ -12,11 +12,17 @@ import { HeroSplit } from '@/components/project/HeroSplit';
 import { Section } from '@/components/ui/Section';
 import { color, motion } from '@/lib/tokens';
 
+type Neighbour = Pick<Project, 'slug' | 'title'>;
+
 type Props = {
   project: Project;
+  /** `project.location` with the state spelled out. */
+  locationLong: string;
+  prev: Neighbour;
+  next: Neighbour;
 };
 
-export function ProjectDetail({ project }: Props) {
+export function ProjectDetail({ project, locationLong, prev, next }: Props) {
   // `null` means "showing the project's own hero frame", which is the state the page loads in. It is not the same as
   // index 0: `hero` may name a file that is not in `gallery` at all, and even when it is a plate, nothing in the
   // gallery is *selected* until the reader picks one — so no plate should render as pressed on arrival.
@@ -28,7 +34,7 @@ export function ProjectDetail({ project }: Props) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const meta = [formatLocationLong(project.location), project.scope].filter(Boolean).join(' | ');
+  const meta = [locationLong, project.scope].filter(Boolean).join(' | ');
 
   // The shoot as the gallery shows it: everything except the frame already standing at the top of the page. `hero`
   // normally names a plate (that is what lets it inherit the plate's alt text and cost no second object on R2), so
@@ -41,10 +47,6 @@ export function ProjectDetail({ project }: Props) {
   // belongs to the tile on /projects, and picking one has never implied the other. Indices are into `galleryImages`,
   // not the authored array: the gallery is what the reader is clicking, so the two must count the same plates.
   const heroImage = selected === null ? project.hero : galleryImages[selected];
-
-  const idx = PROJECTS.findIndex(p => p.slug === project.slug);
-  const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
-  const next = PROJECTS[(idx + 1) % PROJECTS.length];
 
   return (
     <div

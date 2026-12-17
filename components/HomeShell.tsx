@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '@/hooks/useIsomorphicLayoutEffect';
 import { useScrollTopOnLoad } from '@/hooks/useScrollTopOnLoad';
-import { PROJECTS } from '@/lib/projects';
+import type { ProjectTile } from '@/lib/projects';
 import { CoverPanel } from './CoverPanel';
 import { HeroGrid, HERO_PROJECT_COUNT } from './HeroGrid';
 import { StatementSection } from './StatementSection';
@@ -19,14 +19,10 @@ import { TestimonialsGrid } from './testimonials/TestimonialsGrid';
  */
 let coverSeen = false;
 
-/**
- * What the strip below the hero shows. The section is headed "More from the studio", so it starts where the hero
- * stopped rather than restating the same four covers a screen further down. Empty when the hero has shown every
- * published project, in which case there is nothing more and the section does not render at all.
- */
-const STRIP_PROJECTS = PROJECTS.slice(HERO_PROJECT_COUNT);
+export function HomeShell({ projects }: { projects: ProjectTile[] }) {
+  // The strip is headed "More from the studio", so it starts where the hero stopped. Empty when the hero showed them all.
+  const stripProjects = projects.slice(HERO_PROJECT_COUNT);
 
-export function HomeShell() {
   // An arrival has to arrive at the top: the panel is absolutely positioned at document 0, so a restored scroll
   // offset would mount it already half gone, and an offset past a viewport trips the dismissal on the first frame.
   // A layout effect is early enough — every layout effect runs before any passive one, and CoverPanel's dismissal
@@ -76,9 +72,9 @@ export function HomeShell() {
           correct it a second time when Tab jumps past the panel, leaving the focused tile a viewport off-screen. */}
       <div ref={stageRef} style={{ position: 'relative', overflowAnchor: 'none' }}>
         {showCover && <CoverPanel onDismiss={dismissCover} />}
-        <HeroGrid projects={PROJECTS} pinnedLead coverStage={showCover} interlude={<StatementSection />} />
+        <HeroGrid projects={projects} pinnedLead coverStage={showCover} interlude={<StatementSection />} />
       </div>
-      {STRIP_PROJECTS.length > 0 && <ProjectStrip projects={STRIP_PROJECTS} />}
+      {stripProjects.length > 0 && <ProjectStrip projects={stripProjects} />}
       <TestimonialsGrid />
     </>
   );

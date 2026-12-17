@@ -4,11 +4,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { useCallback, useRef, type CSSProperties } from 'react';
-import type { Project } from '@/lib/projects';
+import type { ProjectTile } from '@/lib/projects';
 import { useTrackProgress } from '@/hooks/useTrackProgress';
 
 type Props = {
-  projects: Project[];
+  projects: ProjectTile[];
 };
 
 // Beats at either end of the pinned range that hold the row still: the first tile reads as a first tile before it

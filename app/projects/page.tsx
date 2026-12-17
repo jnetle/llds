@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ProjectsGrid } from '@/components/ProjectsGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { PROJECT_TILES } from '@/lib/projects';
 import { breadcrumbSchema } from '@/lib/schema';
 import { pageOpenGraph } from '@/lib/seo';
 
@@ -20,7 +21,7 @@ export default function ProjectsPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([['Projects', '/projects']])} />
-      <ProjectsGrid />
+      <ProjectsGrid projects={PROJECT_TILES} />
     </>
   );
 }
