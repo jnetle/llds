@@ -31,7 +31,7 @@ jobs:
       # `npm ci` fails if package.json and the lockfile disagree — the first thing a bad dependency bump breaks.
       - run: npm ci
 
-      - name: Lint (ESLint, CSS guard, content guard)
+      - name: Lint (ESLint, CSS guard)
         run: npm run lint
 
       - name: Format

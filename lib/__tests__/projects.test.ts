@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PROJECTS, PROJECTS, formatLocationLong, framesCreditingPiece, getProject, splitLocation } from '../projects';
+import { getPiece } from '../pieces';
+import { ALL_PROJECTS, PROJECTS, PROJECT_META, formatLocationLong, framesCreditingPiece, getProject, splitLocation } from '../projects';
 
 const KEBAB_KEY_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -20,6 +21,16 @@ describe('projects data', () => {
     for (const project of ALL_PROJECTS) {
       expect(project.assetKey).toMatch(KEBAB_KEY_RE);
     }
+  });
+
+  it('authors records newest first, with a numeric year', () => {
+    const years = PROJECT_META.map(record => Number(record.year));
+    expect(years).not.toContain(NaN);
+    expect(years).toEqual(years.toSorted((a, b) => b - a));
+  });
+
+  it('keeps every summary short enough to be a meta description', () => {
+    for (const project of ALL_PROJECTS) expect(project.summary.length, project.slug).toBeLessThanOrEqual(160);
   });
 
   it('gives every project a non-empty gallery, and exactly 3 while it is on placeholders', () => {
@@ -208,6 +219,15 @@ describe('formatLocationLong', () => {
 
 describe('photo credits', () => {
   const credited = ALL_PROJECTS.flatMap(project => project.gallery.filter(image => image.credit).map(image => ({ project, image })));
+
+  it('names a real piece in every authored credit', () => {
+    // Read from the authored records: `buildProject` drops a credit it cannot resolve, so the built data hides the typo.
+    for (const record of PROJECT_META) {
+      for (const plate of record.gallery ?? []) {
+        if (plate.credit) expect(getPiece(plate.credit.piece), `${record.slug}/${plate.file}`).toBeDefined();
+      }
+    }
+  });
 
   it('gives every credit a brand and a non-empty note', () => {
     for (const { image } of credited) {
