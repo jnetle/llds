@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { HeroImage } from '@/components/ui/HeroImage';
 import { useReveal } from '@/hooks/useReveal';
 import { Section } from '@/components/ui/Section';
 import { Eyebrow } from '@/components/ui/Eyebrow';
@@ -32,11 +33,12 @@ export default function AboutPage() {
       {/* Hero — full-bleed, no Section wrapper (atypical layout) */}
       <section className="relative grid grid-cols-[1fr] overflow-hidden lg:h-[100vh] lg:grid-cols-[1.1fr_1fr]">
         <div className="relative h-[82vh] overflow-hidden lg:h-full">
-          <Image
+          <HeroImage
             src={img('about/maria39.jpg')}
             alt="Maria Rhinehart, founder of Laurel Leaf Design Studio"
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 55vw"
             style={{ objectFit: 'cover', objectPosition: 'center 25%' }}
           />

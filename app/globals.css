@@ -163,6 +163,64 @@ a {
   }
 }
 
+/* Hero loader (components/ui/HeroImage.tsx). The photo itself never waits for JS: the loader comes before the <img> in
+   the DOM, so the photo paints over it the moment it decodes. It only appears if the image is still missing after
+   400ms, and reuses the site's "Continue" hairline animation, scaled up so it reads on an empty hero. */
+.hero-loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 2px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: var(--hairline);
+  opacity: 0;
+  animation: hero-loader-in var(--dur-fast) var(--ease-elegant) 400ms forwards;
+}
+.hero-loader > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--ink);
+  animation: scroll-indic 2.4s ease-in-out infinite;
+}
+@keyframes hero-loader-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The dark gradients (and the cream copy on them) are made for a photograph; over Bone White they read as a grey
+   smear. They stay hidden while a hero's loader is mounted — it is in the SSR markup and unmounts on load or error.
+   `.hero-scrim` marks a hero's own overlays (siblings of the image, or one wrapper down). The header keys off any
+   loader on the page: no scrim, and ink text with the navy logo — the same colors it takes when filled — so it stays
+   readable on Bone White until the photo is behind it. Scoped to JS: without it the loader never unmounts. */
+@media (scripting: enabled) {
+  .hero-loader ~ .hero-scrim,
+  .hero-loader ~ * > .hero-scrim,
+  body:has(.hero-loader) .site-header__scrim,
+  body:has(.hero-loader) .site-header .logo-long__layer--bone {
+    opacity: 0;
+  }
+  body:has(.hero-loader) .site-header {
+    color: var(--ink);
+  }
+  body:has(.hero-loader) .site-header .logo-long__layer--navy {
+    opacity: 1;
+  }
+}
+@media (scripting: none) {
+  .hero-loader {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-loader > span {
+    animation: none;
+  }
+}
+
 /* Global fixed header. Transparent over the photo heroes, filling with warm stone on hover and staying filled once
    scrolled (`data-solid`). Warm stone is mid-tone, so the foreground flips with it: cream over photography, ink
    once filled (the cream would fail AA on the 11px nav labels). Both live here rather than inline, because inline

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
+import { HeroImage } from '@/components/ui/HeroImage';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
@@ -225,17 +226,17 @@ export default function ServicesPage() {
     <>
       {/* Hero — raw <section>: full-bleed, compressed height, absolute-positioned content. */}
       <section style={{ position: 'relative', height: 'min(62vh, 620px)', overflow: 'hidden' }}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: 'url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=80")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            filter: 'brightness(0.82)'
-          }}
+        <HeroImage
+          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=80"
+          alt=""
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+          style={{ objectFit: 'cover', filter: 'brightness(0.82)' }}
         />
         <div
+          className="hero-scrim"
           style={{
             position: 'absolute',
             inset: 0,
@@ -243,6 +244,7 @@ export default function ServicesPage() {
           }}
         />
         <div
+          className="hero-scrim"
           style={{
             position: 'absolute',
             inset: 0,

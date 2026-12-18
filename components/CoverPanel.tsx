@@ -33,6 +33,11 @@ const STROKES: { d: string; delay: string; dur: string }[] = [
   { d: 'M902 1390.5 V 499 A 323 323 0 0 0 579 176', delay: '.29s', dur: '.98s' }
 ];
 
+// The side-by-side arch's height. 64vw caps it by width too: at 64vw tall it is ~50vw wide, which leaves room for the
+// 38vw lockup plus padding. Without it a tall, narrow window (880×900) sized the arch by height alone and pushed the
+// text off the right edge.
+const ROW_ARCH_H = 'min(96svh,900px,calc(100svh - 120px),64vw)';
+
 // ── Logo lockup crop ──────────────────────────────────────────────────────────
 // logo-long-navy.png is 1692×390 and leads with the arch monogram, cropped off here so it doesn't double up with the
 // big arch beside it. Measured from the alpha channel: the wordmark occupies x 325–1691, rows 82–351.
@@ -132,7 +137,11 @@ export function CoverPanel({ onDismiss }: CoverPanelProps) {
             zIndex: 0,
             flex: narrow ? '0 1 auto' : 'none',
             minHeight: 0,
-            height: narrow ? 'min(42svh,380px)' : 'min(96svh,900px,calc(100svh - 120px))',
+            height: narrow ? 'min(42svh,380px)' : ROW_ARCH_H,
+            // The artwork's baseline starts 109 units into the 1159-wide viewBox, so the box carries an empty strip on
+            // its left. Centering boxes then left a visibly wider margin on the left than on the right; pulling the
+            // arch in by that strip centers what is drawn instead. Stacked, both sides carry the same strip.
+            marginLeft: narrow ? undefined : `calc(${ROW_ARCH_H} * ${-109 / 1500})`,
             maxHeight: narrow ? 'calc(100svh - 300px)' : 'none',
             width: 'auto',
             aspectRatio: '1159 / 1500'

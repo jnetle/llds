@@ -1,8 +1,8 @@
-import Image from 'next/image';
+import { HeroImage } from '@/components/ui/HeroImage';
 import { FileBadge } from '@/components/project/FileBadge';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Heading } from '@/components/ui/Heading';
-import { brand, motion, text } from '@/lib/tokens';
+import { color, motion, text } from '@/lib/tokens';
 import type { ProjectHeroProps } from '@/components/project/heroProps';
 
 /**
@@ -45,7 +45,7 @@ export function HeroSplit({ image, title, meta, intro, opening }: ProjectHeroPro
         style={{
           position: 'relative',
           overflow: 'hidden',
-          background: brand.modernTan,
+          background: color.bg,
           transform: opening ? 'scale(1.05)' : 'scale(1)',
           transition: `transform ${motion.durXSlow} ${motion.ease}`
         }}>
@@ -53,7 +53,7 @@ export function HeroSplit({ image, title, meta, intro, opening }: ProjectHeroPro
         <FileBadge src={image.src} placement="top" />
         {/* LCP element, same as the banner's hero — see the note there on `loading`/`fetchPriority` over `priority`.
             `sizes` tracks the column: full width stacked, a little under half once the grid splits. */}
-        <Image
+        <HeroImage
           src={image.src}
           alt={image.alt}
           fill
