@@ -140,35 +140,3 @@ export const inquirySchema = z.object({
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;
-
-// Display label per required field — used by the error summary panel.
-export const FIELD_LABELS: Record<string, string> = {
-  name: 'your full name',
-  email: 'an email address',
-  phone: 'a phone number',
-  address: 'the project address',
-  projectType: 'a project type',
-  areas: 'the areas included in your project',
-  description: 'a brief description of the project & goals',
-  builder: 'whether a builder is selected',
-  plans: 'architectural plans status',
-  beginTime: 'an ideal start time',
-  completion: 'an ideal completion timeframe',
-  deadlines: 'any specific deadlines',
-  builtBefore: 'previous build/renovation experience',
-  workedDesigner: 'previous designer experience',
-  investment: 'an anticipated overall investment',
-  designBudgetAllocated: 'a design-fee budget status',
-  designInvestment: 'a comfort range for design fees',
-  builderApproach: 'a project approach',
-  designSupport: 'a level of design support',
-  decisionMaker: 'the primary decision-maker',
-  decisionComfort: 'comfort with timed decisions',
-  openToRecs: 'openness to recommendations',
-  involvement: 'a preferred involvement level',
-  style: 'a description of your style',
-  priorities: 'your top priorities (up to three)',
-  structuredComm: 'comfort with structured communication',
-  anythingElse: 'anything else we should know',
-  howHeard: 'how you heard about Laurel Leaf'
-};
