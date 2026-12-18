@@ -954,7 +954,7 @@ a {
 /* One dial for the whole entrance: every duration and delay below is multiplied by it, including the per-element
    `--dur`/`--delay` set inline in the component. These are unrelated to the global `--dur-*` tokens in :root. */
 .cover-panel {
-  --cover-tempo: 1.25;
+  --cover-tempo: 1.8;
 }
 
 /* pathLength="1" on each stroke normalises every path to a unit length, so one
