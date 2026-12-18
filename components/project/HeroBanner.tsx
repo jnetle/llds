@@ -1,10 +1,10 @@
-import Image from 'next/image';
+import { HeroImage } from '@/components/ui/HeroImage';
 import { Container } from '@/components/ui/Container';
 import { FileBadge } from '@/components/project/FileBadge';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Heading } from '@/components/ui/Heading';
 import { Section } from '@/components/ui/Section';
-import { brand, motion, text } from '@/lib/tokens';
+import { color, motion, text } from '@/lib/tokens';
 import type { ProjectHeroProps } from '@/components/project/heroProps';
 
 /**
@@ -24,7 +24,7 @@ export function HeroBanner({ image, title, meta, intro, opening }: ProjectHeroPr
         className="h-[62svh] sm:h-[85vh]"
         style={{
           position: 'relative',
-          background: brand.modernTan,
+          background: color.bg,
           transform: opening ? 'scale(1.05)' : 'scale(1)',
           transition: `transform ${motion.durXSlow} ${motion.ease}`
         }}>
@@ -35,7 +35,7 @@ export function HeroBanner({ image, title, meta, intro, opening }: ProjectHeroPr
             leaves the <img> lazy, so Next flagged it. `loading="eager"` + `fetchPriority="high"` matches HeroGrid:
             React 19 emits the preload link itself for an eager high-priority image, without Next adding a second
             competing one. */}
-        <Image
+        <HeroImage
           src={image.src}
           alt={image.alt}
           fill

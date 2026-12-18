@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { HeroImage } from '@/components/ui/HeroImage';
 import { type ReactNode } from 'react';
 import type { ProjectTile } from '@/lib/projects';
 import { useCompact } from '@/hooks/useCompact';
@@ -39,7 +39,7 @@ function HeroLead() {
   return (
     // `loading="eager"` + `fetchPriority="high"` rather than Next 16's `preload`. React 19 still emits a preload
     // link for any eager high-priority image; what this avoids is Next emitting a second, competing one.
-    <Image
+    <HeroImage
       src={HERO_IMAGE}
       alt="A Laurel Leaf Design Studio interior"
       fill
@@ -107,7 +107,7 @@ export function HeroGrid({ projects, pinnedLead = false, coverStage = false, int
             height: pinnedLead ? '100svh' : isCompact ? '60vh' : '100vh',
             width: '100%',
             overflow: 'hidden',
-            background: '#1a1a1a'
+            background: color.bg
           }}>
           <HeroLead />
           <div
@@ -123,6 +123,7 @@ export function HeroGrid({ projects, pinnedLead = false, coverStage = false, int
             }}>
             <div
               aria-hidden
+              className="hero-scrim"
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -131,6 +132,7 @@ export function HeroGrid({ projects, pinnedLead = false, coverStage = false, int
               }}
             />
             <div
+              className="hero-scrim"
               style={{
                 position: 'absolute',
                 left: isCompact ? 20 : 36,
