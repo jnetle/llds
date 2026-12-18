@@ -249,14 +249,21 @@ export function CoverPanel({ onDismiss }: CoverPanelProps) {
               display: 'grid',
               gridTemplateColumns: narrow ? '1fr' : '1fr 1fr',
               gap: narrow ? '14px' : 'clamp(18px,2.4vw,34px)',
+              position: 'relative',
               marginTop: 'clamp(18px,3vh,40px)',
-              borderTop: '1px solid var(--cover-divider)',
               paddingTop: 'clamp(14px,2vh,20px)',
               fontSize: 12,
               lineHeight: 1.75,
               letterSpacing: '0.14em',
               textTransform: 'uppercase'
             }}>
+            {/* The rule over the kicker. An element rather than a border on the grid so it can rise in with the lockup;
+                as a border it was on screen from the first frame, before any of the entrance. */}
+            <span
+              className="cover-rule"
+              aria-hidden="true"
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'var(--cover-divider)' }}
+            />
             <p style={{ margin: 0, ['--delay' as string]: '1s' }}>
               <span style={{ display: 'block', color: brand.boneWhite, fontVariantNumeric: 'tabular-nums' }}>Est. 2020</span>
               Interior renovations
@@ -305,6 +312,16 @@ export function CoverPanel({ onDismiss }: CoverPanelProps) {
             ↓
           </span>
         </button>
+      </div>
+
+      {/* Slow-load holding screen — CSS only, under `.cover-hold` in globals.css. Invisible unless the entrance has
+          not started 800ms after first paint; then it fades in over everything above, and fades away once it does. */}
+      <div className="cover-hold" aria-hidden="true">
+        <div className="cover-hold__fill">
+          <span className="cover-hold__line">
+            <span />
+          </span>
+        </div>
       </div>
     </section>
   );

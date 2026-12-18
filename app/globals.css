@@ -166,7 +166,8 @@ a {
 /* Hero loader (components/ui/HeroImage.tsx). The photo itself never waits for JS: the loader comes before the <img> in
    the DOM, so the photo paints over it the moment it decodes. It only appears if the image is still missing after
    400ms, and reuses the site's "Continue" hairline animation, scaled up so it reads on an empty hero. */
-.hero-loader {
+.hero-loader,
+.cover-hold__line {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -178,7 +179,8 @@ a {
   opacity: 0;
   animation: hero-loader-in var(--dur-fast) var(--ease-elegant) 400ms forwards;
 }
-.hero-loader > span {
+.hero-loader > span,
+.cover-hold__line > span {
   position: absolute;
   inset: 0 auto 0 0;
   width: 40%;
@@ -973,7 +975,8 @@ a {
   animation: cover-glass-in calc(1.4s * var(--cover-tempo)) cubic-bezier(0.19, 0.94, 0.28, 1) both;
 }
 
-.cover-panel .cover-lockup {
+.cover-panel .cover-lockup,
+.cover-panel .cover-rule {
   animation: cover-rise-in calc(1.1s * var(--cover-tempo)) ease calc(0.8s * var(--cover-tempo)) both;
 }
 
@@ -1004,11 +1007,45 @@ a {
 .cover-panel:not(.is-playing) * {
   animation-play-state: paused;
 }
+/* Slow-load holding screen. Past 800ms with the entrance still held, a Warm Stone screen and the hero loader line fade
+   in over the whole panel, hiding the paused first frame (see-through curtain, and on phones the desktop layout until
+   JS picks the stacked one). Two layers: the fill fades in on a delay, the wrapper fades out on `.is-playing`, and
+   what shows is their product. `.is-playing` also freezes the fill wherever it has got to, so a load that is ready
+   before 800ms leaves it at 0 for good — the wrapper's fade-out is delayed, and without the freeze the fill would
+   start under it and flash stone over the entrance. The 500ms delay lets the curtain, fading in underneath, get
+   mostly opaque first, so the hand-off reads as the arch window opening rather than the whole photo washing through.
+   The fill runs despite the pause rule above, which it follows at the same specificity. */
+.cover-panel .cover-hold {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 900ms ease 500ms;
+}
+.cover-panel.is-playing .cover-hold {
+  opacity: 0;
+}
+.cover-panel .cover-hold__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--warm-stone);
+  opacity: 0;
+  animation: hero-loader-in var(--dur-fast) var(--ease-elegant) 800ms forwards;
+}
+.cover-panel .cover-hold * {
+  animation-play-state: running;
+}
+.cover-panel.is-playing .cover-hold__fill {
+  animation-play-state: paused;
+}
 
 /* Without JS nothing adds .is-playing, so opt back out. Same specificity as the rule above, so it must follow it. */
 @media (scripting: none) {
   .cover-panel:not(.is-playing) * {
     animation-play-state: running;
+  }
+  .cover-panel .cover-hold {
+    display: none;
   }
 }
 
@@ -1021,10 +1058,15 @@ a {
   .cover-panel .seat,
   .cover-panel .cover-arch,
   .cover-panel .cover-lockup,
+  .cover-panel .cover-rule,
   .cover-panel .cover-scroll,
   .cover-panel .cover-kicker p,
   .cover-panel .cover-nudge {
     animation: none;
+  }
+  /* Composed from the first frame, so there is no held frame to hide. */
+  .cover-panel .cover-hold {
+    display: none;
   }
 }
 
