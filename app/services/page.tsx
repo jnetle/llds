@@ -535,7 +535,7 @@ export default function ServicesPage() {
       {/* Door nav — raw <nav>: sticky, so every door stays one click away. */}
       <nav
         aria-label="Services"
-        className="flex items-center gap-[18px] px-[24px] py-[18px] sm:block sm:px-[8vw]"
+        className="flex items-center gap-[12px] px-[24px] py-[18px] sm:block sm:px-[8vw]"
         style={{
           position: 'sticky',
           top: 0,
@@ -565,7 +565,12 @@ export default function ServicesPage() {
           }}>
           {/* The arched-window mark, static: CoverPanel's arch strokes and baseline (same artwork coordinates) around the LL
               pair, in one color. Non-scaling strokes, because the artwork's 10-unit line is a fraction of a pixel here. */}
-          <svg viewBox="100 100 958 1300" height={40} fill="currentColor" style={{ display: 'block' }} aria-hidden>
+          <svg
+            viewBox="100 100 958 1300"
+            className="h-[32px] w-auto sm:h-[40px]"
+            fill="currentColor"
+            style={{ display: 'block' }}
+            aria-hidden>
             <g fill="none" stroke="currentColor" strokeWidth={1}>
               <path d={ARCH_BASELINE} vectorEffect="non-scaling-stroke" />
               <path d={ARCH_OUTER} vectorEffect="non-scaling-stroke" />
@@ -575,7 +580,9 @@ export default function ServicesPage() {
             <use href={`#${LL_GLYPH_ID}`} />
           </svg>
         </Link>
-        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] max-sm:justify-between max-sm:gap-[14px] sm:justify-center sm:px-[44px] lg:flex-wrap lg:gap-[36px] lg:overflow-x-visible lg:pb-0">
+        {/* No scroll container at any width: the labels are sized to fit, and if a screen is ever narrower still, a label
+            wraps onto two lines rather than hiding behind a scrollbar. */}
+        <ul className="flex min-w-0 flex-1 list-none items-center justify-between gap-[12px] sm:justify-center sm:gap-[22px] sm:px-[44px] lg:flex-wrap lg:gap-[36px]">
           {DOORS.map((door, i) => (
             <Fragment key={door.id}>
               {i > 0 && (
@@ -583,8 +590,11 @@ export default function ServicesPage() {
                   ·
                 </li>
               )}
-              <li className="shrink-0 lg:shrink">
-                <a href={'#' + door.id} className="micro-sm quick-link max-sm:tracking-[0.16em]!" onClick={e => goTo(e, door.id)}>
+              <li className="min-w-0">
+                <a
+                  href={'#' + door.id}
+                  className="micro-sm quick-link text-center max-sm:tracking-[0.12em]!"
+                  onClick={e => goTo(e, door.id)}>
                   <span className="lg:hidden">{door.short}</span>
                   <span className="hidden lg:inline">{door.name}</span>
                 </a>
