@@ -33,8 +33,9 @@ export type Submission = {
 
 /**
  * Hands a submission to the Apps Script web app (scripts/google-apps-script/Code.gs), which appends the sheet row and
- * sends the studio's email. True only when the script confirms both, so a caller can never show "received" for a
- * lead that was lost. Server-only: it sends the shared secret.
+ * sends the studio's email. True only when the script confirms the row is saved, so a caller can never show "received"
+ * for a lead that was lost. A failed email alone still returns true: the lead is in the sheet, and the failure is in the
+ * script's Executions log. Server-only: it sends the shared secret.
  */
 export async function sendSubmission({ subject, name, email, sentence, preview, fields }: Submission): Promise<boolean> {
   const config = getFormsWebhook();

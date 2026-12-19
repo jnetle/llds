@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import { PropsWithChildren } from 'react';
 import { pageOpenGraph } from '@/lib/seo';
 
+// The inquiry action waits up to 25s for Apps Script (lib/formsWebhook.ts); the page is a client component, so the
+// segment's limit is set here.
+export const maxDuration = 30;
+
 export const metadata: Metadata = {
   title: 'Inquire',
   description:

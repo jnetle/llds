@@ -202,7 +202,8 @@ ESLint uses the flat config format (`eslint.config.mjs`) with `eslint-config-nex
 - The script's source is `scripts/google-apps-script/Code.gs`, a copy for review — the live code is in the sheet's Apps Script editor, with setup steps at the top of that file. **After editing it, deploy a new version** (Manage deployments → edit → New version), or the `/exec` URL keeps running the old code.
 - Env vars, server-only: `FORMS_WEBHOOK_URL` (the `/exec` URL) and `FORMS_WEBHOOK_SECRET` (must equal the script's `SECRET` property). Set them on Vercel Production; on Preview only if previews should write real rows. Unset means every submission returns an error.
 - **Never return `{ ok: true }` unless the script confirmed the row** — it shows the visitor a "received" panel. The one exception is a filled `website` honeypot, which is dropped silently. A change of destination updates `app/privacy/page.tsx` in the same change.
-- The row is written before the email, so a Gmail failure reports an error to the visitor but the lead is already in the sheet; a retry can duplicate the row.
+- The row is written before the email, and a failed email (Gmail quota, say) still reports success: the lead is in the sheet, and the failure is in the script's **Executions** log, so check there if an email seems missing. The script refuses every submission while `NOTIFY_EMAIL` is unset, so a missing property cannot silently swallow every email.
+- `app/inquire/layout.tsx` sets `maxDuration = 30` so the action outlives `sendSubmission`'s 25s wait for a cold-starting script on any Vercel plan.
 
 Adding or changing a question means three files:
 

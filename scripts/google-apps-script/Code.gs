@@ -24,6 +24,8 @@ function doPost(e) {
   }
   if (!data || data.secret !== props.getProperty('SECRET')) return reply_({ ok: false, error: 'unauthorized' });
   if (!Array.isArray(data.fields) || !data.email) return reply_({ ok: false, error: 'bad payload' });
+  // Checked up front: email failures are swallowed below, so without this every lead would be saved and never sent.
+  if (!props.getProperty('NOTIFY_EMAIL')) return reply_({ ok: false, error: 'NOTIFY_EMAIL unset' });
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
