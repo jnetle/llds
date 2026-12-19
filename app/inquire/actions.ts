@@ -15,8 +15,12 @@ export async function submitInquiry(raw: unknown): Promise<SubmitResult> {
   }
 
   const { website, ...answers } = parsed.data;
-  // Honeypot filled: a bot. Pretend it worked so it learns nothing.
-  if (website) return { ok: true };
+  // Honeypot filled: a bot. Pretend it worked so it learns nothing, but log it (no answers) so a run of real visitors
+  // caught by an autofill tool would show up in the Vercel logs instead of vanishing.
+  if (website) {
+    console.warn('[forms] inquiry dropped: honeypot filled');
+    return { ok: true };
+  }
 
   // QUESTIONS' key order is the form's order, so the sheet columns and the email read like the form.
   const fields = (Object.keys(QUESTIONS) as AnswerKey[]).map((key): [string, string] => {
