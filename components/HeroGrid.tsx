@@ -89,7 +89,7 @@ export function HeroGrid({ projects, pinnedLead = false, coverStage = false, int
   );
 
   return (
-    <section style={{ position: 'relative', width: '100%' }}>
+    <section data-no-reveal style={{ position: 'relative', width: '100%' }}>
       {/* The lead — full width, and the cover panel's backdrop when `pinnedLead`
           is set. One image rather than two tiles so the arch window frames a
           single picture instead of straddling a centre divider. svh when pinned

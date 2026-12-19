@@ -66,6 +66,7 @@ function ProjectsTile({ project, index }: { project: ProjectTile; index: number 
   return (
     <article
       ref={ref}
+      data-no-reveal
       className="project-tile"
       style={{
         opacity: seen ? 1 : 0,

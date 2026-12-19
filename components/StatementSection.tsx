@@ -24,7 +24,7 @@ export function StatementSection() {
   const [ref, seen] = useReveal<HTMLElement>();
 
   return (
-    <Section ref={ref} padY="xxs" topBorder>
+    <Section ref={ref} data-no-reveal padY="xxs" topBorder>
       <Eyebrow
         opacity={seen ? mutedOpacity : 0}
         style={{
