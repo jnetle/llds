@@ -20,8 +20,8 @@ const readLogo = (): string | null => {
 };
 
 export type Submission = {
-  /** Picks the sheet tab: `Inquiries` or `Piece requests`. */
-  kind: 'inquiry' | 'piece';
+  /** Picks the sheet tab. Only `inquiry` (tab `Inquiries`) exists today. */
+  kind: 'inquiry';
   subject: string;
   name: string;
   /** The visitor's address; the email's Reply-To, so replying writes back to them. */

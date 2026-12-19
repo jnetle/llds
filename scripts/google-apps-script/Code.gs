@@ -3,7 +3,7 @@
  *
  * This file is a copy kept in the repo for review; the live code is in the sheet's Apps Script editor.
  * Setup (see AGENTS.md "Forms"):
- *   1. Sheet tabs: "Inquiries" and "Piece requests" (created on first submission if missing).
+ *   1. Sheet tab: "Inquiries" (created on first submission if missing).
  *   2. Project Settings → Script properties: SECRET (same value as FORMS_WEBHOOK_SECRET on Vercel), NOTIFY_EMAIL.
  *   3. Deploy → New deployment → Web app, Execute as: Me, Who has access: Anyone. The /exec URL is FORMS_WEBHOOK_URL.
  *   After editing: Deploy → Manage deployments → edit → Version: New version, or the URL keeps running the old code.
@@ -11,7 +11,7 @@
  * The site builds the email HTML (lib/submissionEmail.ts); this script only stores and sends.
  */
 
-var TABS = { inquiry: 'Inquiries', piece: 'Piece requests' };
+var TABS = { inquiry: 'Inquiries' };
 
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();

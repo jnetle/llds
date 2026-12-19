@@ -88,9 +88,9 @@ export default function PrivacyPage() {
 
         <Clause title="What you give us">
           <Prose>
-            When you send the <TextLink href="/inquire">inquiry form</TextLink> or ask about a piece, your answers are saved to a private
-            Google Sheet and emailed to the studio through Google, so we can reply. They are used only to respond to you and plan your
-            project, and are not shared with anyone else.
+            When you send the <TextLink href="/inquire">inquiry form</TextLink>, your answers are saved to a private Google Sheet and
+            emailed to the studio through Google, so we can reply. They are used only to respond to you and plan your project, and are not
+            shared with anyone else.
           </Prose>
         </Clause>
 

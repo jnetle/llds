@@ -1,7 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { PieceRequest } from '@/components/pieces/PieceRequest';
-import { Container } from '@/components/ui/Container';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Heading } from '@/components/ui/Heading';
@@ -11,8 +9,7 @@ import { framesCreditingPiece } from '@/lib/projects';
 import { color, space, text } from '@/lib/tokens';
 
 /**
- * One credited object. A server component: the only interactive part is the request form, which is its own client
- * island, so the story and the photographs stay out of the browser bundle.
+ * One credited object. A server component, so the story and the photographs stay out of the browser bundle.
  *
  * **The photograph is borrowed, not shot.** Every image here comes from a project frame that credits this piece, via
  * `framesCreditingPiece` — which is why a piece record carries no image fields and needs no R2 object of its own. It
@@ -143,16 +140,6 @@ export function PieceDetail({ piece }: { piece: Piece }) {
           </Grid>
         </Section>
       )}
-
-      <Section padY="sm" topBorder>
-        <Container maxWidth={900}>
-          <Eyebrow style={{ marginBottom: space[4] }}>— Request</Eyebrow>
-          <Heading level="section" style={{ marginBottom: space[5] }}>
-            Ask us about this piece.
-          </Heading>
-          <PieceRequest slug={piece.slug} pieceName={piece.name} />
-        </Container>
-      </Section>
     </div>
   );
 }
