@@ -157,12 +157,17 @@ const DOORS: Door[] = [
 
 const ARCH_TOP = '9999px 9999px 0 0';
 
-/** Scrolls to a door, leaving room for the sticky nav. Shared by the door cards and the nav. */
+/**
+ * Scrolls to a door, leaving room for the sticky nav. Shared by the door cards and the nav. Cancelling the native jump
+ * also cancels its focus move, so focus the section by hand — or the next Tab goes back up to the cards.
+ */
 const goTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
   e.preventDefault();
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: smooth ? 'smooth' : 'auto' });
+  el.focus({ preventScroll: true });
   history.replaceState(null, '', '#' + id);
 };
 
@@ -215,15 +220,21 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
       <p style={{ ...text.body, maxWidth: '54ch', margin: 0 }}>{door.body}</p>
     </div>
   );
-  const lead = <Frame photo={door.lead} sizes="(max-width: 1024px) 100vw, 40vw" />;
+  // Copy always comes first in the markup, so phones read every door text-first; `order` only flips the desktop row.
+  const lead = (
+    <Frame photo={door.lead} sizes="(max-width: 1024px) 100vw, 40vw" className={door.leadSide === 'left' ? 'lg:order-first' : undefined} />
+  );
 
   return (
     <Section
       as="article"
       id={door.id}
       aria-labelledby={`${door.id}-title`}
+      // Focus target for `goTo` only, not a control, so no ring.
+      tabIndex={-1}
       padY="sm"
       style={{
+        outline: 'none',
         scrollMarginTop: 70,
         background: index % 2 ? 'rgba(31,58,50,0.04)' : undefined
       }}>
@@ -255,17 +266,8 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
       </div>
 
       <Grid cols={door.leadSide === 'right' ? '1.1fr 0.9fr' : '0.9fr 1.1fr'} gap={90} alignItems="center">
-        {door.leadSide === 'right' ? (
-          <>
-            {copy}
-            {lead}
-          </>
-        ) : (
-          <>
-            {lead}
-            {copy}
-          </>
-        )}
+        {copy}
+        {lead}
       </Grid>
 
       {/* How we help — numbered so seven items scan as a set, not a wall of text. */}
@@ -444,9 +446,10 @@ export default function ServicesPage() {
                     <span className="serif" aria-hidden style={{ fontSize: 40, fontStyle: 'italic', fontWeight: 300, lineHeight: 1 }}>
                       {door.numeral}
                     </span>
-                    <h2
+                    <span
                       className="serif"
                       style={{
+                        display: 'block',
                         fontSize: 'clamp(28px, 2.4vw, 38px)',
                         fontWeight: 300,
                         lineHeight: 1.05,
@@ -455,7 +458,7 @@ export default function ServicesPage() {
                         textWrap: 'balance'
                       }}>
                       {door.name}
-                    </h2>
+                    </span>
                     <span className="micro-sm service-door__enter">Enter →</span>
                   </div>
                 </div>
