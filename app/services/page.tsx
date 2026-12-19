@@ -338,7 +338,41 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
 
 export default function ServicesPage() {
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [stuck, setStuck] = useState(false);
+  // Phones only: the door the reader is in (named on the bar's button), and whether its menu is open.
+  const [active, setActive] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const current = DOORS.find(d => d.id === active);
+
+  useEffect(() => {
+    // A door is "current" while it crosses the band just under the bar. Leaving one clears it only if it was current,
+    // so the order entries arrive in does not matter; above the first door and below the last, nothing is current.
+    const io = new IntersectionObserver(
+      entries => {
+        for (const e of entries) setActive(prev => (e.isIntersecting ? e.target.id : prev === e.target.id ? null : prev));
+      },
+      { rootMargin: '-80px 0px -70% 0px' }
+    );
+    for (const door of DOORS) {
+      const el = document.getElementById(door.id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !navRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -534,8 +568,9 @@ export default function ServicesPage() {
 
       {/* Door nav — raw <nav>: sticky, so every door stays one click away. */}
       <nav
+        ref={navRef}
         aria-label="Services"
-        className="flex items-center gap-[12px] px-[24px] py-[18px] sm:block sm:px-[8vw]"
+        className="flex items-center gap-[18px] px-[24px] py-[14px] sm:block sm:px-[8vw] sm:py-[18px]"
         style={{
           position: 'sticky',
           top: 0,
@@ -565,12 +600,7 @@ export default function ServicesPage() {
           }}>
           {/* The arched-window mark, static: CoverPanel's arch strokes and baseline (same artwork coordinates) around the LL
               pair, in one color. Non-scaling strokes, because the artwork's 10-unit line is a fraction of a pixel here. */}
-          <svg
-            viewBox="100 100 958 1300"
-            className="h-[32px] w-auto sm:h-[40px]"
-            fill="currentColor"
-            style={{ display: 'block' }}
-            aria-hidden>
+          <svg viewBox="100 100 958 1300" height={40} fill="currentColor" style={{ display: 'block' }} aria-hidden>
             <g fill="none" stroke="currentColor" strokeWidth={1}>
               <path d={ARCH_BASELINE} vectorEffect="non-scaling-stroke" />
               <path d={ARCH_OUTER} vectorEffect="non-scaling-stroke" />
@@ -580,21 +610,79 @@ export default function ServicesPage() {
             <use href={`#${LL_GLYPH_ID}`} />
           </svg>
         </Link>
-        {/* No scroll container at any width: the labels are sized to fit, and if a screen is ever narrower still, a label
-            wraps onto two lines rather than hiding behind a scrollbar. */}
-        <ul className="flex min-w-0 flex-1 list-none items-center justify-between gap-[12px] sm:justify-center sm:gap-[22px] sm:px-[44px] lg:flex-wrap lg:gap-[36px]">
+        {/* Phones: three names never fit beside the mark at every width, zoom and font, so the bar names the current door
+            and opens the full list beneath it. Nothing has to share a line, so nothing can be cut off. */}
+        <div className="min-w-0 flex-1 sm:hidden">
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="door-menu"
+            onClick={() => setMenuOpen(o => !o)}
+            className="micro-sm flex w-full items-center justify-between gap-[12px] py-[10px] text-left"
+            style={{ color: color.ink, letterSpacing: '0.18em', background: 'none', border: 0, cursor: 'pointer' }}>
+            <span className="min-w-0">{current ? `${current.numeral} · ${current.short}` : 'Our services'}</span>
+            <span aria-hidden className="serif" style={{ fontSize: 22, lineHeight: 1, letterSpacing: 0 }}>
+              {menuOpen ? '−' : '+'}
+            </span>
+          </button>
+          {menuOpen && (
+            <ul
+              id="door-menu"
+              style={{
+                position: 'absolute',
+                top: '100%',
+                left: 0,
+                right: 0,
+                listStyle: 'none',
+                margin: 0,
+                padding: '8px 24px 16px',
+                background: color.bg,
+                borderBottom: `1px solid ${color.inkSoft}`,
+                boxShadow: '0 12px 24px rgba(31,58,50,0.08)'
+              }}>
+              {DOORS.map(door => (
+                <li key={door.id} style={{ borderTop: `1px solid ${color.hairline}` }}>
+                  <a
+                    href={'#' + door.id}
+                    aria-current={active === door.id ? 'true' : undefined}
+                    onClick={e => {
+                      setMenuOpen(false);
+                      goTo(e, door.id);
+                    }}
+                    className="serif"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: 14,
+                      padding: '14px 0',
+                      fontSize: 20,
+                      fontWeight: 300,
+                      lineHeight: 1.2,
+                      textTransform: 'uppercase',
+                      color: color.ink
+                    }}>
+                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, minWidth: 28 }}>
+                      {door.numeral}
+                    </em>
+                    {door.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* From 601px the three links sit in one centred row. Below 1025px they use the short labels. */}
+        <ul className="hidden list-none items-center gap-[22px] sm:flex sm:justify-center sm:px-[44px] lg:flex-wrap lg:gap-[36px]">
           {DOORS.map((door, i) => (
             <Fragment key={door.id}>
               {i > 0 && (
-                <li aria-hidden className="shrink-0 serif max-sm:hidden" style={{ opacity: 0.4 }}>
+                <li aria-hidden className="serif" style={{ opacity: 0.4 }}>
                   ·
                 </li>
               )}
-              <li className="min-w-0">
-                <a
-                  href={'#' + door.id}
-                  className="micro-sm quick-link text-center max-sm:tracking-[0.12em]!"
-                  onClick={e => goTo(e, door.id)}>
+              <li>
+                <a href={'#' + door.id} className="micro-sm quick-link" onClick={e => goTo(e, door.id)}>
                   <span className="lg:hidden">{door.short}</span>
                   <span className="hidden lg:inline">{door.name}</span>
                 </a>
