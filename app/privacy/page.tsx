@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </Heading>
 
-        <Eyebrow size="sm" opacity={0.5} style={{ marginTop: space[5] }}>
+        <Eyebrow size="sm" style={{ marginTop: space[5] }}>
           Last updated {UPDATED}
         </Eyebrow>
 

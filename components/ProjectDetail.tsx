@@ -10,7 +10,7 @@ import { GalleryPlates } from '@/components/project/GalleryPlates';
 import { HeroBanner } from '@/components/project/HeroBanner';
 import { HeroSplit } from '@/components/project/HeroSplit';
 import { Section } from '@/components/ui/Section';
-import { color, motion } from '@/lib/tokens';
+import { color, motion, mutedOpacity } from '@/lib/tokens';
 
 type Neighbour = Pick<Project, 'slug' | 'title'>;
 
@@ -104,9 +104,7 @@ export function ProjectDetail({ project, locationLong, prev, next }: Props) {
           ) : (
             <GalleryPlates gallery={galleryImages} selected={selected} onSelect={setSelected} title={project.title} />
           ))}
-        <Eyebrow opacity={0.6} style={{ marginTop: 24 }}>
-          Built by {project.builder}
-        </Eyebrow>
+        <Eyebrow style={{ marginTop: 24 }}>Built by {project.builder}</Eyebrow>
       </Section>
 
       {/* Footer nav between projects. Bespoke gutter, to align with the top bar. Three across at every tier — on a
@@ -130,7 +128,7 @@ export function ProjectDetail({ project, locationLong, prev, next }: Props) {
             ←
           </span>
           <span className="project-nav__stack">
-            <span style={{ opacity: 0.5 }}>Previous</span>
+            <span style={{ opacity: mutedOpacity }}>Previous</span>
             <span className="serif" style={{ fontSize: 18, opacity: 0.95, textTransform: 'none', letterSpacing: 0 }}>
               {prev.title}
             </span>
@@ -148,7 +146,7 @@ export function ProjectDetail({ project, locationLong, prev, next }: Props) {
           className="micro project-nav__link project-nav__link--next"
           style={{ color: 'inherit' }}>
           <span className="project-nav__stack">
-            <span style={{ opacity: 0.5 }}>Next</span>
+            <span style={{ opacity: mutedOpacity }}>Next</span>
             <span className="serif" style={{ fontSize: 18, opacity: 0.95, textTransform: 'none', letterSpacing: 0 }}>
               {next.title}
             </span>

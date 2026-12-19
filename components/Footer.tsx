@@ -6,7 +6,7 @@ import { PiFacebookLogoFill, PiFacebookLogoThin, PiInstagramLogoFill, PiInstagra
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
-import { color } from '@/lib/tokens';
+import { color, mutedOpacity } from '@/lib/tokens';
 import { SITE, type SocialLabel } from '@/lib/site';
 import { Wordmark } from './Wordmark';
 
@@ -52,9 +52,7 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <Eyebrow opacity={0.5} style={{ marginBottom: 22 }}>
-            Studio
-          </Eyebrow>
+          <Eyebrow style={{ marginBottom: 22 }}>Studio</Eyebrow>
           <ul style={{ listStyle: 'none', display: 'grid', gap: 10 }}>
             {STUDIO_LINKS.map(it => (
               <li key={it.label} style={{ fontSize: 14, color: color.inkSoft }}>
@@ -67,9 +65,7 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <Eyebrow opacity={0.5} style={{ marginBottom: 22 }}>
-            Inquire
-          </Eyebrow>
+          <Eyebrow style={{ marginBottom: 22 }}>Inquire</Eyebrow>
           <Link
             href="/inquire"
             className="nav-link"
@@ -90,9 +86,7 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <Eyebrow opacity={0.5} style={{ marginBottom: 22 }}>
-            Social
-          </Eyebrow>
+          <Eyebrow style={{ marginBottom: 22 }}>Social</Eyebrow>
           {/* The 28px box is the tap target; the glyph is smaller. Both weights render at once, stacked into one grid cell
               by `.social-icon`, and cross-fade on hover — so the anchor's `display` lives in globals.css, since an inline
               one would outrank the stylesheet's grid. */}
@@ -132,7 +126,7 @@ export function Footer() {
               separator inside a shared row. Direction and gap are classes, not inline style — an inline `display`
               would outrank the `sm:` variant. */}
           <div className="flex flex-col items-start gap-[8px] sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-[10px]">
-            <Eyebrow as="span" size="sm" opacity={0.5} className="footer-legal">
+            <Eyebrow as="span" size="sm" className="footer-legal">
               ©{new Date().getFullYear()} {SITE.name} · All rights reserved
             </Eyebrow>
             <span aria-hidden className="micro-sm hidden sm:inline" style={{ opacity: 0.35 }}>
@@ -141,14 +135,12 @@ export function Footer() {
             <Link
               href="/privacy"
               className="micro-sm nav-link"
-              style={{ display: 'inline-block', position: 'relative', opacity: 0.5, color: color.ink }}>
+              style={{ display: 'inline-block', position: 'relative', opacity: mutedOpacity, color: color.ink }}>
               Privacy
               <span className="nav-underline" />
             </Link>
           </div>
-          <Eyebrow size="sm" opacity={0.5}>
-            Site built by jnetle
-          </Eyebrow>
+          <Eyebrow size="sm">Site built by jnetle</Eyebrow>
         </div>
       </Grid>
     </Section>

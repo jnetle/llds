@@ -4,7 +4,7 @@ import { useReveal } from '@/hooks/useReveal';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
-import { motion } from '@/lib/tokens';
+import { motion, mutedOpacity } from '@/lib/tokens';
 import { TESTIMONIALS } from '@/lib/testimonials';
 
 const SHOWN = TESTIMONIALS.slice(0, 3);
@@ -15,7 +15,7 @@ export function TestimonialsGrid() {
   return (
     <Section ref={ref} padY="xxs" topBorder>
       <Eyebrow
-        opacity={seen ? 0.5 : 0}
+        opacity={seen ? mutedOpacity : 0}
         style={{
           marginBottom: 24,
           transform: seen ? 'translateY(0)' : 'translateY(20px)',
@@ -46,10 +46,8 @@ export function TestimonialsGrid() {
               “{t.quote}”
             </blockquote>
             <figcaption style={{ marginTop: 28 }}>
-              <Eyebrow size="sm" opacity={0.5}>
-                {t.attribution}
-              </Eyebrow>
-              <Eyebrow size="sm" opacity={0.35} style={{ marginTop: 6 }}>
+              <Eyebrow size="sm">{t.attribution}</Eyebrow>
+              <Eyebrow size="sm" style={{ marginTop: 6 }}>
                 {t.project} · {t.year}
               </Eyebrow>
             </figcaption>

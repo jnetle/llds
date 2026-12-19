@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useRef, type CSSProperties } from 'react';
 import type { ProjectTile } from '@/lib/projects';
 import { useTrackProgress } from '@/hooks/useTrackProgress';
+import { mutedOpacity } from '@/lib/tokens';
 
 type Props = {
   projects: ProjectTile[];
@@ -89,7 +90,7 @@ export function ProjectStrip({ projects }: Props) {
                 }}>
                 {p.title}
               </div>
-              <div className="micro-sm" style={{ marginTop: 6, opacity: 0.5 }}>
+              <div className="micro-sm" style={{ marginTop: 6, opacity: mutedOpacity }}>
                 {p.location}
               </div>
             </Link>

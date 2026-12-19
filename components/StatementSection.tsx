@@ -7,7 +7,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Heading } from '@/components/ui/Heading';
 import { Section } from '@/components/ui/Section';
-import { motion, text } from '@/lib/tokens';
+import { motion, mutedOpacity, text } from '@/lib/tokens';
 
 const HEADING_PARTS: (string | { italic: string })[] = [
   'We design',
@@ -26,7 +26,7 @@ export function StatementSection() {
   return (
     <Section ref={ref} padY="xxs" topBorder>
       <Eyebrow
-        opacity={seen ? 0.5 : 0}
+        opacity={seen ? mutedOpacity : 0}
         style={{
           marginBottom: 24,
           transform: seen ? 'translateY(0)' : 'translateY(20px)',
@@ -64,9 +64,7 @@ export function StatementSection() {
             actually lives.
           </p>
           <div>
-            <Eyebrow opacity={0.5} style={{ marginBottom: 24 }}>
-              Disciplines
-            </Eyebrow>
+            <Eyebrow style={{ marginBottom: 24 }}>Disciplines</Eyebrow>
             <ul style={{ listStyle: 'none', display: 'grid', gap: 14 }}>
               {DISCIPLINES.map(s => (
                 <li key={s} className="serif" style={{ fontSize: 22, fontWeight: 300, fontStyle: 'italic' }}>

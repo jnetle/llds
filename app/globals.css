@@ -16,9 +16,10 @@
   /* color */
   --bg: var(--bone-white);
   --ink: var(--heritage-green);
-  --ink-soft: rgba(31, 58, 50, 0.65);
+  --ink-soft: rgba(31, 58, 50, 0.75); /* 5.3:1 on bone white; 0.65 was 4.0:1 and failed AA for body copy */
   --ink-error: #8b3a2e; /* functional, intentionally outside the brand palette */
   --hairline: rgba(31, 58, 50, 0.18);
+  --control-line: rgba(31, 58, 50, 0.6); /* 3.5:1 — the WCAG 1.4.11 floor for a control's boundary is 3:1 */
   --divider-color: rgba(244, 241, 234, 0.85);
   --navy: var(--navy-ink);
   --header-fill: var(--warm-stone);
@@ -389,6 +390,31 @@ a {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Text fields show focus by darkening their own line instead of the offset ring above, which drew a second box
+   around them. A shadow, not border-color, because the inquiry form sets its borders inline and inline wins. */
+input:not([type='radio']):not([type='checkbox']):focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--ink);
+}
+textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+input[aria-invalid='true']:focus-visible,
+select[aria-invalid='true']:focus-visible {
+  box-shadow: 0 1px 0 0 var(--ink-error);
+}
+textarea[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 1px var(--ink-error);
+}
+
+/* Browser-default placeholder grey is ~4:1 on bone white; Firefox also dims it with opacity. */
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
 }
 
 /* Inquire submit button. Background lives here, not inline, because an inline `background` outranks :hover. */

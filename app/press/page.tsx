@@ -179,7 +179,7 @@ export default function PressPage() {
         {/* Lower deck: standfirst + clickable lead-story preview card */}
         <Grid cols="1fr 1fr" gap={56} style={{ paddingTop: 28, paddingBottom: 36, borderTop: `1px solid ${color.ink}`, marginTop: 96 }}>
           <div>
-            <Eyebrow size="sm" opacity={0.65} style={{ letterSpacing: '0.26em', marginBottom: 18 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.26em', marginBottom: 18 }}>
               Awards · Editorial · Interviews · Features
             </Eyebrow>
             <p
@@ -234,11 +234,11 @@ export default function PressPage() {
                   }}>
                   Two Stellar Awards <em style={{ fontWeight: 300, textTransform: 'none' }}>for a single project</em>
                 </div>
-                <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.22em', marginTop: 14 }}>
+                <Eyebrow size="sm" style={{ letterSpacing: '0.22em', marginTop: 14 }}>
                   Best Curb Appeal · Best Kitchen
                 </Eyebrow>
               </div>
-              <Eyebrow size="sm" opacity={0.7} style={{ letterSpacing: '0.26em', marginTop: 12 }}>
+              <Eyebrow size="sm" style={{ letterSpacing: '0.26em', marginTop: 12 }}>
                 Continue reading →
               </Eyebrow>
             </div>
@@ -260,16 +260,16 @@ export default function PressPage() {
           }}>
           <div>
             <Eyebrow style={{ marginBottom: 22, letterSpacing: '0.26em' }}>— Lead Story</Eyebrow>
-            <Eyebrow size="sm" opacity={0.65} style={{ letterSpacing: '0.26em', marginBottom: 14 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.26em', marginBottom: 14 }}>
               2026 · Stellar Awards
             </Eyebrow>
-            <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.22em', marginBottom: 14 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.22em', marginBottom: 14 }}>
               Aiken-Augusta Region
             </Eyebrow>
-            <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.22em', marginBottom: 14 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.22em', marginBottom: 14 }}>
               Custom Built Spec Home
             </Eyebrow>
-            <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.22em' }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.22em' }}>
               Design by Laurel Leaf Design Studio
             </Eyebrow>
           </div>
@@ -306,7 +306,7 @@ export default function PressPage() {
               <RevealImage src={a.img} index={i} style={{ aspectRatio: '4/5', marginBottom: 32 }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
                 <span style={{ fontSize: 22, lineHeight: 1 }}>★</span>
-                <Eyebrow size="sm" opacity={0.6} style={{ letterSpacing: '0.24em' }}>
+                <Eyebrow size="sm" style={{ letterSpacing: '0.24em' }}>
                   Stellar Awards · {a.year}
                 </Eyebrow>
               </div>
@@ -323,9 +323,7 @@ export default function PressPage() {
                 }}>
                 {a.category}
               </h3>
-              <Eyebrow opacity={0.65} style={{ marginBottom: 22, letterSpacing: '0.18em' }}>
-                {a.subcategory}
-              </Eyebrow>
+              <Eyebrow style={{ marginBottom: 22, letterSpacing: '0.18em' }}>{a.subcategory}</Eyebrow>
               {a.caption && <p style={{ ...text.bodySm, fontSize: 15.5, lineHeight: 1.65, maxWidth: '42ch' }}>{a.caption}</p>}
             </article>
           ))}
@@ -402,10 +400,10 @@ export default function PressPage() {
               height={186}
               style={{ width: 'min(240px, 70%)', height: 'auto', mixBlendMode: 'multiply', display: 'block', marginBottom: 26 }}
             />
-            <Eyebrow size="sm" opacity={0.65} style={{ letterSpacing: '0.26em', marginBottom: 14 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.26em', marginBottom: 14 }}>
               Winter Issue 2024
             </Eyebrow>
-            <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.22em' }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.22em' }}>
               Aiken, South Carolina
             </Eyebrow>
           </div>
@@ -455,7 +453,7 @@ export default function PressPage() {
                   key={k}
                   className="grid grid-cols-[1fr] lg:grid-cols-[160px_1fr]"
                   style={{ gap: 24, paddingBottom: 14, borderBottom: `1px solid ${color.hairline}`, alignItems: 'baseline' }}>
-                  <Eyebrow as="span" size="sm" opacity={0.6} style={{ letterSpacing: '0.22em' }}>
+                  <Eyebrow as="span" size="sm" style={{ letterSpacing: '0.22em' }}>
                     {k}
                   </Eyebrow>
                   <span className="serif" style={{ fontSize: 19, fontWeight: 300 }}>

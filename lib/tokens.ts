@@ -25,7 +25,8 @@ export const color = {
   ink: 'var(--ink)', // heritage green
   inkSoft: 'var(--ink-soft)',
   error: 'var(--ink-error)', // functional, outside the brand palette
-  hairline: 'var(--hairline)',
+  hairline: 'var(--hairline)', // decorative dividers only — 1.4:1, too faint to outline a control
+  controlLine: 'var(--control-line)', // input underlines, chip outlines: clears WCAG 1.4.11's 3:1
   divider: 'var(--divider-color)',
   navy: 'var(--navy)', // navy ink
   headerFill: 'var(--header-fill)' // warm stone
@@ -67,9 +68,11 @@ export type SectionPad = keyof typeof sectionPadY;
 export const gutter = { d: '8vw', m: '24px' } as const;
 
 // ── Typography scale ──────────────────────────────────────────────────────────
-// display → hero h1, section → h2, card → h3, body/bodySm → copy. Eyebrows go through
-// <Eyebrow> and the `.micro` classes instead.
-export const text: Record<'display' | 'section' | 'card' | 'body' | 'bodySm', CSSProperties> = {
+// Two families, two jobs. Serif (Cormorant, via `serif` on <Heading> or the `.serif` class) is for headings only:
+// display → hero h1, section → h2, card → h3. Everything a visitor reads or operates is the sans: body/bodySm →
+// copy, label → form questions and option text, caption → hints, errors, fine print. Tracked uppercase (`.micro`,
+// via <Eyebrow>) is for eyebrows of a few words — never a sentence, a question, or an option.
+export const text: Record<'display' | 'section' | 'card' | 'body' | 'bodySm' | 'label' | 'caption', CSSProperties> = {
   display: {
     fontSize: 'clamp(44px, 5.2vw, 84px)',
     lineHeight: 1.02,
@@ -96,8 +99,26 @@ export const text: Record<'display' | 'section' | 'card' | 'body' | 'bodySm', CS
     fontSize: 15,
     lineHeight: 1.7,
     color: color.inkSoft
+  },
+  // Weight 400, not the body's 300: Inter Light at 15–16px is too thin to scan a long form by.
+  label: {
+    fontSize: 16,
+    lineHeight: 1.45,
+    fontWeight: 400,
+    color: color.ink
+  },
+  caption: {
+    fontSize: 14,
+    lineHeight: 1.55,
+    fontWeight: 400,
+    color: color.inkSoft
   }
 };
+
+// ── Muted text ────────────────────────────────────────────────────────────────
+// The lowest opacity `ink` text may sit at: 0.75 is 5.3:1 on Bone White, the same as `inkSoft`. Small tracked
+// eyebrows at the old 0.5–0.6 were 2.7–3.5:1 and failed WCAG AA. Decorative marks (dashes, giant numerals) are exempt.
+export const mutedOpacity = 0.75;
 
 // ── Motion ────────────────────────────────────────────────────────────────────
 export const motion = {
