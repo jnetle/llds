@@ -1,4 +1,4 @@
-import { color } from '@/lib/tokens';
+import { color, text } from '@/lib/tokens';
 
 export type ChipProps = {
   label: string;
@@ -15,13 +15,15 @@ export function Chip({ label, active, onClick, disabled, hasError }: ChipProps) 
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      className="micro-sm pill"
+      className="pill"
       style={{
+        ...text.label,
+        fontSize: 15,
         display: 'inline-flex',
         alignItems: 'center',
-        padding: '10px 18px',
+        padding: '10px 20px',
         borderRadius: 100,
-        border: '1px solid ' + (active ? color.ink : hasError ? color.error : color.hairline),
+        border: '1px solid ' + (active ? color.ink : hasError ? color.error : color.controlLine),
         background: active ? color.ink : 'transparent',
         color: active ? color.bg : hasError ? color.error : color.ink,
         opacity: disabled && !active ? 0.35 : 1,

@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
-import { Eyebrow } from '@/components/ui/Eyebrow';
-import { color } from '@/lib/tokens';
+import { useId, type ReactNode } from 'react';
+import { color, text } from '@/lib/tokens';
 
 export type FieldProps = {
   label: string;
@@ -16,25 +15,31 @@ export type FieldProps = {
   children: ReactNode;
 };
 
+// Questions are sentences, so they are set as sentences (`text.label`), not as 10px tracked-uppercase eyebrows.
 export function Field({ label, required, error, group, registerRef, children }: FieldProps) {
   const Wrapper = group ? 'div' : 'label';
+  const labelId = useId();
   return (
     <Wrapper
       ref={registerRef}
-      {...(group && { role: 'group', 'aria-label': label })}
-      style={{ display: 'grid', gap: 10, scrollMarginTop: 'var(--scroll-offset)' }}>
-      <Eyebrow as="span" size="sm" opacity={0.6} style={{ color: error ? color.error : undefined, transition: 'color 0.3s' }}>
+      {...(group && { role: 'group', 'aria-labelledby': labelId })}
+      style={{ display: 'grid', gap: 14, scrollMarginTop: 'var(--scroll-offset)' }}>
+      <span id={labelId} style={{ ...text.label, color: error ? color.error : color.ink, transition: 'color 0.3s' }}>
         {label}
-        {required && <span style={{ marginLeft: 6, opacity: error ? 0.9 : 0.5 }}>*</span>}
-      </Eyebrow>
+        {required && (
+          <>
+            <span aria-hidden="true" style={{ marginLeft: 4 }}>
+              *
+            </span>
+            <span className="sr-only"> (required)</span>
+          </>
+        )}
+      </span>
       {children}
       {error && (
         <span
-          className="serif"
           style={{
-            fontSize: 14,
-            fontStyle: 'italic',
-            fontWeight: 300,
+            ...text.caption,
             color: color.error,
             display: 'flex',
             alignItems: 'center',
