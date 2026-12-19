@@ -17,16 +17,12 @@ export function ScrollReveal() {
   useEffect(() => {
     const vh = window.innerHeight;
     // Blocks marked by an earlier run that are still hidden (React re-runs effects in dev; layouts survive navigation).
-    const pending = [...document.querySelectorAll<HTMLElement>('[data-auto-reveal]:not(.is-in)')];
-    const siblingIndex = new Map<Element | null, number>();
+    let pending = [...document.querySelectorAll<HTMLElement>('[data-auto-reveal]:not(.is-in)')];
 
     for (const el of document.querySelectorAll<HTMLElement>(CANDIDATES)) {
       // Document order visits parents first, so `closest` also skips children of a block already marked here.
       if (el.closest(SKIP) || el.querySelector(SKIP)) continue;
       if (el.getBoundingClientRect().top < vh) continue;
-      const i = siblingIndex.get(el.parentElement) ?? 0;
-      siblingIndex.set(el.parentElement, i + 1);
-      el.style.setProperty('--reveal-delay', `${Math.min(i, 3) * 0.1}s`);
       el.classList.add('reveal');
       el.dataset.autoReveal = '';
       pending.push(el);
@@ -38,12 +34,13 @@ export function ScrollReveal() {
     const check = () => {
       raf = null;
       const line = window.innerHeight * 0.9;
-      for (let i = pending.length - 1; i >= 0; i--) {
-        if (pending[i].getBoundingClientRect().top < line) {
-          pending[i].classList.add('is-in');
-          pending.splice(i, 1);
-        }
-      }
+      const shown = pending.filter(el => el.getBoundingClientRect().top < line);
+      // Stagger only the blocks that arrive together, so one scrolling in alone never waits.
+      shown.forEach((el, i) => {
+        el.style.setProperty('--reveal-delay', `${Math.min(i, 3) * 0.1}s`);
+        el.classList.add('is-in');
+      });
+      pending = pending.filter(el => !shown.includes(el));
       if (!pending.length) window.removeEventListener('scroll', onScroll);
     };
     const onScroll = () => {

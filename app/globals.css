@@ -1219,8 +1219,9 @@ textarea[aria-invalid='true']:focus-visible {
 }
 
 /* (scripting: none) is the load-bearing arm — with no JS nothing adds `.is-in`, so the images would sit at opacity 0
-   permanently. Mirrors the cover-panel and .mag-* escape hatches. */
-@media (prefers-reduced-motion: reduce), (scripting: none) {
+   permanently. Mirrors the cover-panel and .mag-* escape hatches. print: printing fires no scroll, so a block still
+   waiting below the fold would print blank. */
+@media print, (prefers-reduced-motion: reduce), (scripting: none) {
   .reveal {
     opacity: 1;
     transform: none;
