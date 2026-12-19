@@ -24,6 +24,8 @@ type Door = {
   id: string;
   numeral: string;
   name: string;
+  /** The pinned bar's label below 1025px, where the three full names do not fit beside the mark. */
+  short: string;
   tagline: string;
   body: string;
   help: string[];
@@ -42,6 +44,7 @@ const DOORS: Door[] = [
     id: 'new-construction',
     numeral: 'I',
     name: 'New Home Construction',
+    short: 'New Build',
     tagline: 'A cohesive home starts long before construction begins.',
     body: 'Building a custom home involves countless decisions that shape both how it looks and how it lives. We work alongside homeowners, architects, and builders to develop a cohesive design, refine the details, and make selections that complement the home as a whole. From early planning through construction, we bring a consistent design vision to every stage.',
     help: [
@@ -75,6 +78,7 @@ const DOORS: Door[] = [
     id: 'renovations',
     numeral: 'II',
     name: 'Renovations',
+    short: 'Renovations',
     tagline: 'A fresh perspective on the home you already have.',
     body: 'Whether reimagining a kitchen, redesigning a primary suite, or renovating multiple spaces, we begin by understanding how you live and what you want to change. We develop thoughtful layouts, create a cohesive design, and coordinate the design details and selections with your contractor, bringing a clear vision to life.',
     help: [
@@ -119,6 +123,7 @@ const DOORS: Door[] = [
     id: 'interior-design',
     numeral: 'III',
     name: 'Full Service Interior Design',
+    short: 'Interiors',
     tagline: 'The finishing touches. And everything in between.',
     body: 'A beautifully designed home goes beyond its architecture and finishes. We create thoughtfully furnished interiors that feel cohesive, personal, and complete. From furniture and custom window treatments to lighting, art, and accessories, we handle the sourcing, purchasing, and installation details, bringing every element together into a finished space that reflects how you live and is ready to enjoy.',
     help: [
@@ -411,67 +416,117 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* The doors — three ways in, each an anchor to its section below. */}
+      {/* The doors — three ways in, each an anchor to its section below. Desktop gets the arched cards; below 1025px three
+          of them stacked ran ~1.5 screens before any content, so phones and tablets get a list with the arch as a thumbnail. */}
       <Section padY="sm" aria-label="Our services">
-        <Grid as="ul" cols={{ d: 'repeat(3, 1fr)', m: '1fr' }} gap={28} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <ul className="lg:hidden" style={{ listStyle: 'none', padding: 0, margin: 0, borderTop: `1px solid ${color.hairline}` }}>
           {DOORS.map(door => (
-            <li key={door.id}>
+            <li key={door.id} style={{ borderBottom: `1px solid ${color.hairline}` }}>
               <a
                 href={'#' + door.id}
                 onClick={e => goTo(e, door.id)}
-                // Tablets get one column at gutter width, which made each arch taller than the screen: cap it, same shape.
-                className="service-door sm:mx-auto sm:max-w-[440px] lg:max-w-none"
+                className="service-door"
+                // Inline display: globals.css gives every phone-width link an unlayered `display: inline-flex`.
                 style={{
-                  display: 'block',
-                  color: color.bg,
-                  // The logo's window: an outline arch around the photo's arch, both standing on one baseline. An oversized
-                  // radius resolves to a true semicircle at any width, and the two arcs stay concentric.
-                  padding: 8,
-                  border: `1px solid ${color.controlLine}`,
-                  borderRadius: ARCH_TOP
+                  display: 'grid',
+                  gridTemplateColumns: '76px 1fr auto',
+                  alignItems: 'center',
+                  gap: 18,
+                  padding: '18px 0',
+                  color: color.ink
                 }}>
-                <div
-                  className="aspect-[4/5] lg:aspect-[3/4]"
-                  style={{ position: 'relative', overflow: 'hidden', background: brand.modernTan, borderRadius: ARCH_TOP }}>
-                  <Image
-                    src={door.lead.src}
-                    alt=""
-                    fill
-                    sizes="(max-width: 600px) 100vw, (max-width: 1024px) 440px, 30vw"
-                    className="service-door__img"
-                    style={{ objectFit: 'cover' }}
-                  />
-                  <div
+                <span style={{ display: 'block', padding: 4, border: `1px solid ${color.controlLine}`, borderRadius: ARCH_TOP }}>
+                  <span
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.62) 100%)'
-                    }}
-                  />
-                  <div style={{ position: 'absolute', inset: 'auto 0 0 0', padding: 'clamp(22px, 2.4vw, 36px)' }}>
-                    <span className="serif" aria-hidden style={{ fontSize: 40, fontStyle: 'italic', fontWeight: 300, lineHeight: 1 }}>
+                      display: 'block',
+                      position: 'relative',
+                      aspectRatio: '4/5',
+                      overflow: 'hidden',
+                      borderRadius: ARCH_TOP,
+                      background: brand.modernTan
+                    }}>
+                    <Image src={door.lead.src} alt="" fill sizes="76px" className="service-door__img" style={{ objectFit: 'cover' }} />
+                  </span>
+                </span>
+                <span style={{ display: 'block' }}>
+                  <span
+                    className="serif"
+                    style={{
+                      display: 'block',
+                      fontSize: 22,
+                      fontWeight: 300,
+                      lineHeight: 1.1,
+                      textTransform: 'uppercase',
+                      textWrap: 'balance'
+                    }}>
+                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, marginRight: 10 }}>
                       {door.numeral}
-                    </span>
-                    <span
-                      className="serif"
-                      style={{
-                        display: 'block',
-                        fontSize: 'clamp(28px, 2.4vw, 38px)',
-                        fontWeight: 300,
-                        lineHeight: 1.05,
-                        textTransform: 'uppercase',
-                        margin: '14px 0 12px',
-                        textWrap: 'balance'
-                      }}>
-                      {door.name}
-                    </span>
-                    <span className="micro-sm service-door__enter">Enter →</span>
-                  </div>
-                </div>
+                    </em>
+                    {door.name}
+                  </span>
+                  <span style={{ ...text.caption, display: 'block', color: color.inkSoft, marginTop: 6 }}>{door.tagline}</span>
+                </span>
+                <span aria-hidden className="serif" style={{ fontSize: 22, opacity: mutedOpacity }}>
+                  ↓
+                </span>
               </a>
             </li>
           ))}
-        </Grid>
+        </ul>
+
+        <div className="hidden lg:block">
+          <Grid as="ul" cols="repeat(3, 1fr)" gap={28} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {DOORS.map(door => (
+              <li key={door.id}>
+                <a
+                  href={'#' + door.id}
+                  onClick={e => goTo(e, door.id)}
+                  className="service-door"
+                  style={{
+                    display: 'block',
+                    color: color.bg,
+                    // The logo's window: an outline arch around the photo's arch, both standing on one baseline. An oversized
+                    // radius resolves to a true semicircle at any width, and the two arcs stay concentric.
+                    padding: 8,
+                    border: `1px solid ${color.controlLine}`,
+                    borderRadius: ARCH_TOP
+                  }}>
+                  <div
+                    className="aspect-[3/4]"
+                    style={{ position: 'relative', overflow: 'hidden', background: brand.modernTan, borderRadius: ARCH_TOP }}>
+                    <Image src={door.lead.src} alt="" fill sizes="30vw" className="service-door__img" style={{ objectFit: 'cover' }} />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.62) 100%)'
+                      }}
+                    />
+                    <div style={{ position: 'absolute', inset: 'auto 0 0 0', padding: 'clamp(22px, 2.4vw, 36px)' }}>
+                      <span className="serif" aria-hidden style={{ fontSize: 40, fontStyle: 'italic', fontWeight: 300, lineHeight: 1 }}>
+                        {door.numeral}
+                      </span>
+                      <span
+                        className="serif"
+                        style={{
+                          display: 'block',
+                          fontSize: 'clamp(28px, 2.4vw, 38px)',
+                          fontWeight: 300,
+                          lineHeight: 1.05,
+                          textTransform: 'uppercase',
+                          margin: '14px 0 12px',
+                          textWrap: 'balance'
+                        }}>
+                        {door.name}
+                      </span>
+                      <span className="micro-sm service-door__enter">Enter →</span>
+                    </div>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </Grid>
+        </div>
       </Section>
 
       {/* Sentinel: flips when the door nav reaches the top */}
@@ -520,17 +575,18 @@ export default function ServicesPage() {
             <use href={`#${LL_GLYPH_ID}`} />
           </svg>
         </Link>
-        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:px-[44px] lg:flex-wrap lg:justify-center lg:gap-[36px] lg:overflow-x-visible lg:pb-0">
+        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] max-sm:justify-between max-sm:gap-[14px] sm:justify-center sm:px-[44px] lg:flex-wrap lg:gap-[36px] lg:overflow-x-visible lg:pb-0">
           {DOORS.map((door, i) => (
             <Fragment key={door.id}>
               {i > 0 && (
-                <li aria-hidden className="shrink-0 serif" style={{ opacity: 0.4 }}>
+                <li aria-hidden className="shrink-0 serif max-sm:hidden" style={{ opacity: 0.4 }}>
                   ·
                 </li>
               )}
               <li className="shrink-0 lg:shrink">
-                <a href={'#' + door.id} className="micro-sm quick-link" onClick={e => goTo(e, door.id)}>
-                  {door.name}
+                <a href={'#' + door.id} className="micro-sm quick-link max-sm:tracking-[0.16em]!" onClick={e => goTo(e, door.id)}>
+                  <span className="lg:hidden">{door.short}</span>
+                  <span className="hidden lg:inline">{door.name}</span>
                 </a>
               </li>
             </Fragment>
