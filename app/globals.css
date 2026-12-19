@@ -840,6 +840,29 @@ textarea[aria-invalid='true']:focus-visible {
   border-bottom-color: var(--ink);
 }
 
+/* Services doors: the photograph leans in and the "Enter" cue underlines, so the card reads as a way through. */
+.service-door__img {
+  transition: transform var(--dur-slow) var(--ease-elegant);
+}
+.service-door__enter {
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s ease;
+}
+.service-door:hover .service-door__img,
+.service-door:focus-visible .service-door__img {
+  transform: scale(1.04);
+}
+.service-door:hover .service-door__enter,
+.service-door:focus-visible .service-door__enter {
+  border-bottom-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-door__img {
+    transition: none;
+  }
+}
+
 /* Footer social icons. A bare glyph needs a hover state to read as a link; 0.8 rather than the 0.7 used above,
    since Phosphor Thin is a lighter mark than text at this size and 0.7 washed out against Bone White.
 

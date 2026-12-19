@@ -48,6 +48,12 @@ const LL_GLYPH_PATH =
 
 export const LL_GLYPH_ID = 'll-glyph';
 
+// The window around the monogram, in the same artwork coordinates. CoverPanel draws these as self-drawing halves; the
+// Services page bar draws them whole.
+export const ARCH = 'M256 1390.5 V499 A323 323 0 0 1 902 499 V1390.5 Z';
+export const ARCH_OUTER = 'M190.5 1390.5 V497 A388.5 388.5 0 0 1 967.5 497 V1390.5';
+export const ARCH_BASELINE = 'M109 1390.5 H1049';
+
 export function ArchGlyphDefs() {
   return (
     <svg

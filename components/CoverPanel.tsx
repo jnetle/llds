@@ -6,7 +6,7 @@ import { useCompact } from '@/hooks/useCompact';
 import { useCoverReady } from '@/hooks/useCoverReady';
 import { useScrollY } from '@/hooks/useScrollY';
 import { brand } from '@/lib/tokens';
-import { ArchGlyphDefs, LL_GLYPH_ID } from './ArchGlyph';
+import { ARCH, ArchGlyphDefs, LL_GLYPH_ID } from './ArchGlyph';
 import logoLongNavy from '@/public/logo-long-navy.png';
 
 // A full-viewport plane pierced by an arch-shaped window, scrolled away by ordinary document flow — no scroll-driven
@@ -16,14 +16,14 @@ import logoLongNavy from '@/public/logo-long-navy.png';
 // ── Arch geometry, in the artwork's own coordinate space ──────────────────────
 const VB = '0 0 1159 1500';
 
-// The inner arch. Used twice: as the hole in the flood fill, and as the clip keeping the monogram inside the window.
-const ARCH = 'M256 1390.5 V499 A323 323 0 0 1 902 499 V1390.5 Z';
+// `ARCH` (the inner arch) is used twice: as the hole in the flood fill, and as the clip keeping the monogram inside the window.
 
 // One `fill-rule="evenodd"` path: an oversized rect that floods the panel, minus ARCH, so the arch is a genuine hole
 // rather than a lighter patch. The panel's `overflow: hidden` stops the bleed at the edge — load-bearing, not cosmetic.
 const CUTOUT = `M-9000 -9000 H10000 V10000 H-9000 Z ${ARCH}`;
 
-// The six self-drawing strokes, outward-in: baselines, then the outer arch, then the inner one.
+// The six self-drawing strokes, outward-in: baselines, then the outer arch, then the inner one — halves of `ARCH_BASELINE`,
+// `ARCH_OUTER` and `ARCH` in ArchGlyph.tsx, split at the centre line so each pair draws outward from the middle.
 const STROKES: { d: string; delay: string; dur: string }[] = [
   { d: 'M579 1390.5 H 109', delay: '0s', dur: '.6s' },
   { d: 'M579 1390.5 H 1049', delay: '0s', dur: '.6s' },

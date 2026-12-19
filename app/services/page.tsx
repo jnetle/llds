@@ -1,205 +1,378 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { useReveal } from '@/hooks/useReveal';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { ARCH, ARCH_BASELINE, ARCH_OUTER, ArchGlyphDefs, LL_GLYPH_ID } from '@/components/ArchGlyph';
 import { HeroImage } from '@/components/ui/HeroImage';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
-import { color, motion, mutedOpacity, text } from '@/lib/tokens';
+import { img } from '@/lib/img';
+import { brand, color, motion, mutedOpacity, text } from '@/lib/tokens';
 
-const ROLE = [
-  {
-    num: '01',
-    title: 'Planning & Layout',
-    desc: 'Refining floor plans, space planning, and overall flow of the home.'
-  },
-  {
-    num: '02',
-    title: 'Design Direction',
-    desc: 'Establishing the visual foundation through concept development.'
-  },
-  {
-    num: '03',
-    title: 'Selections',
-    desc: 'Guiding all finish and material decisions throughout the home.'
-  },
-  {
-    num: '04',
-    title: 'Documentation',
-    desc: 'Creating drawings, layouts, and selection schedules for construction.'
-  },
-  {
-    num: '05',
-    title: 'Coordination',
-    desc: 'Working alongside your builder and trades to communicate design intent.'
-  },
-  {
-    num: '06',
-    title: 'Project Support',
-    desc: 'Providing oversight during construction to ensure the design is carried through.'
-  }
-];
+/**
+ * A photograph on this page. No `src` renders a labelled slot instead: the brief asks for shots the studio does not
+ * have yet (framing underway, the designer on site, selections on the table), and stock people standing in for the
+ * designer would read as her. Upload the shot to R2 and set `src` to switch a slot to the photograph.
+ */
+type Photo = { src?: string; alt: string; caption: string; aspect: string };
 
-const SCOPE: { h: string; items: string[] }[] = [
-  {
-    h: 'Design & Material Selections',
-    items: [
-      'Cabinetry layouts, door styles, finishes, and hardware placement',
-      'Plumbing fixtures, trim, and installation locations',
-      'Lighting selections and overall placement strategy',
-      'Tile selections with detailed layouts, patterns, and specifications',
-      'Countertops, flooring, and complete paint palettes'
-    ]
-  },
-  {
-    h: 'Architectural & Interior Detailing',
-    items: [
-      'Millwork and trim design, including wall treatments and ceiling details',
-      'Interior doors, casing, and hardware coordination',
-      'Stair design, including railing systems and structural elements',
-      'Fireplace design and material selections',
-      'Wallpaper and specialty finishes'
-    ]
-  },
-  {
-    h: 'Construction Integration',
-    items: [
-      'Electrical layouts and on-site walk-through markups',
-      'Plumbing wall locations and fixture alignment',
-      'Window, exterior door, and interior door coordination',
-      'Alignment of all selections with construction documents'
-    ]
-  },
-  {
-    h: 'Finishing Elements',
-    items: [
-      'Mirrors and bath accessories',
-      'Shower glass design and configuration',
-      'Hardware consistency and finish coordination throughout the home'
-    ]
-  },
-  {
-    h: 'Exterior Coordination',
-    items: [
-      'Exterior materials including brick, stone, and roofing',
-      'Exterior color palettes and finish coordination',
-      'Garage doors, windows, and exterior architectural elements'
-    ]
-  }
-];
+const project = (key: string) => img(`projects/${key}`);
 
-const DELIVERABLES: {
-  h: string;
-  items: string[];
-  footnote?: string;
-}[] = [
-  {
-    h: 'Visual Direction',
-    items: ['Concept boards and material palettes', '3D renderings of select primary spaces'],
-    footnote:
-      'Renderings are provided for key areas such as kitchen, main living spaces, and primary bath to illustrate layout, scale, and design intent.'
-  },
-  {
-    h: 'Selection Schedules',
-    items: [
-      'Comprehensive digital selection schedules',
-      'Product specifications and cut sheets',
-      'Organized for easy reference by client and builder'
-    ]
-  },
-  {
-    h: 'Construction Documentation',
-    items: ['Cabinetry layouts and elevations', 'Tile layouts and installation details', 'Plumbing and electrical placement references']
-  },
-  {
-    h: 'Project Access',
-    items: ['QR-coded selections for job site use', 'Digital access to all materials (desktop and mobile)']
-  },
-  {
-    h: 'Final Record',
-    items: ['Printed binder of selections and finishes for long-term reference']
-  }
-];
+type Door = {
+  id: string;
+  numeral: string;
+  name: string;
+  /** The pinned bar's label below 1025px, where the three full names do not fit beside the mark. */
+  short: string;
+  tagline: string;
+  body: string;
+  help: string[];
+  /** Opening photograph, beside the copy. */
+  lead: Photo & { src: string };
+  /** Which side the lead sits on, so consecutive doors alternate. */
+  leadSide: 'left' | 'right';
+  /** A full-bleed frame, between the list and the story, for the doors that have one wide enough. */
+  band?: Photo;
+  /** Three captioned frames that tell the story of the service at a glance. */
+  story: [Photo, Photo, Photo];
+};
 
-const PROCESS: {
-  n: string;
-  h: string;
-  p: string;
-  bullets: string[];
-  footnote?: string;
-}[] = [
+const DOORS: Door[] = [
   {
-    n: '01',
-    h: 'Onboarding',
-    p: 'We begin by understanding how your home needs to function, both in layout and in daily use. This phase establishes the foundation for the entire project.',
-    bullets: [
-      'Review of floor plans and spatial flow',
-      'In-depth discussion of lifestyle, priorities, and key elements',
-      'Detailed exploration of style preferences, references, and overall design direction'
+    id: 'new-construction',
+    numeral: 'I',
+    name: 'New Home Construction',
+    short: 'New Build',
+    tagline: 'A cohesive home starts long before construction begins.',
+    body: 'Building a custom home involves countless decisions that shape both how it looks and how it lives. We work alongside homeowners, architects, and builders to develop a cohesive design, refine the details, and make selections that complement the home as a whole. From early planning through construction, we bring a consistent design vision to every stage.',
+    help: [
+      'Review architectural plans and refine interior layouts',
+      'Develop cohesive designs throughout the home',
+      'Design kitchens, baths, cabinetry, and built-ins',
+      'Select interior and exterior materials and finishes',
+      'Specify lighting, plumbing fixtures, and hardware',
+      'Create detailed plans to communicate the design',
+      'Coordinate design details with your building team'
+    ],
+    lead: {
+      src: project('conifer-modern-tudor/stair-hall-window-wall-chandelier-2691.jpg'),
+      alt: 'The Conifer stair hall, two storeys of black-framed glass on the landing under a chandelier',
+      caption: 'Conifer Modern Tudor — Augusta',
+      aspect: '3/4'
+    },
+    leadSide: 'right',
+    story: [
+      { alt: '', caption: 'On paper — reviewing plans', aspect: '4/5' },
+      { alt: '', caption: 'Underway — on site with the builder', aspect: '4/5' },
+      {
+        src: project('mccormick-modern-escape/rear-elevation-over-pool-3223.jpg'),
+        alt: 'The Modern Escape from the far side of the pool, the screened porch and deck along the rear of the house',
+        caption: 'Finished — Modern Escape, McCormick',
+        aspect: '4/5'
+      }
     ]
   },
   {
-    n: '02',
-    h: 'Concept Design',
-    p: 'We establish the overall design direction for the home, defining the visual and functional foundation that will guide all selections moving forward.',
-    bullets: ['Concept boards and visual direction', 'Preliminary layouts and spatial planning', 'Initial material and finish direction'],
-    footnote: 'The design direction is reviewed and approved before moving into detailed development.'
+    id: 'renovations',
+    numeral: 'II',
+    name: 'Renovations',
+    short: 'Renovations',
+    tagline: 'A fresh perspective on the home you already have.',
+    body: 'Whether reimagining a kitchen, redesigning a primary suite, or renovating multiple spaces, we begin by understanding how you live and what you want to change. We develop thoughtful layouts, create a cohesive design, and coordinate the design details and selections with your contractor, bringing a clear vision to life.',
+    help: [
+      'Evaluate existing spaces and identify opportunities',
+      'Reimagine layouts for better function and flow',
+      'Develop a cohesive design tailored to your home',
+      'Select materials, finishes, fixtures, and lighting',
+      'Create detailed plans to communicate the design',
+      'Coordinate design details with your contractor',
+      'Oversee design continuity throughout construction'
+    ],
+    lead: {
+      src: project('heatherstone-kitchen/kitchen-island-pendants-wide-8020.jpg'),
+      alt: 'The Heatherstone kitchen in full, a warm stained-wood island beneath glass pendants',
+      caption: 'Heatherstone Kitchen — Martinez',
+      aspect: '3/4'
+    },
+    leadSide: 'left',
+    band: {
+      src: project('aiken-homestead/tub-brass-faucet-dog-wide-009.jpg'),
+      alt: 'The homeowners’ dog resting its paws on the rim of the freestanding tub in the Aiken Homestead bathroom',
+      caption: 'Aiken Homestead — primary bathroom',
+      aspect: '7/3'
+    },
+    story: [
+      { alt: '', caption: 'Before — the room as we found it', aspect: '4/5' },
+      {
+        src: project('heathwood-house/bath-tub-vanity-wide-6580.jpg'),
+        alt: 'The Heathwood House primary bath in full, freestanding tub and vanity',
+        caption: 'Primary suite — Heathwood House',
+        aspect: '4/5'
+      },
+      {
+        src: project('two-mile-house/kitchen-range-island-flowers.jpg'),
+        alt: 'Range and island in the Two Mile House kitchen, with cut flowers on the counter',
+        caption: 'Kitchen — Two Mile House',
+        aspect: '4/5'
+      }
+    ]
   },
   {
-    n: '03',
-    h: 'Design Development',
-    p: 'Selections are finalized and documented to align with construction timelines and ensure all design elements are fully coordinated.',
-    bullets: ['Final material and finish selections', 'Drawings, layouts, and selection schedules'],
-    footnote: 'Select showroom visits are scheduled for key selections such as plumbing, countertops, and windows.'
-  },
-  {
-    n: '04',
-    h: 'Implementation',
-    p: 'We support the project through construction to ensure the design is carried through as intended.',
-    bullets: [
-      'Coordination with builder and trades',
-      'Ongoing management of selections and documentation',
-      'Site visits at key project milestones'
+    id: 'interior-design',
+    numeral: 'III',
+    name: 'Full Service Interior Design',
+    short: 'Interiors',
+    tagline: 'The finishing touches. And everything in between.',
+    body: 'A beautifully designed home goes beyond its architecture and finishes. We create thoughtfully furnished interiors that feel cohesive, personal, and complete. From furniture and custom window treatments to lighting, art, and accessories, we handle the sourcing, purchasing, and installation details, bringing every element together into a finished space that reflects how you live and is ready to enjoy.',
+    help: [
+      'Develop cohesive furniture layouts and room designs',
+      'Select furniture, rugs, and decorative lighting',
+      'Design custom window treatments and soft furnishings',
+      'Source artwork, accessories, and finishing details',
+      'Manage purchasing, ordering, and vendor coordination',
+      'Coordinate delivery, installation, and styling',
+      'Bring every detail together for a finished, move-in-ready space'
+    ],
+    lead: {
+      src: project('mccormick-modern-escape/living-room-vaulted-sliders-3236.jpg'),
+      alt: 'The Modern Escape living room the width of the house, a linen sectional under the vaulted ceiling',
+      caption: 'Modern Escape — McCormick',
+      aspect: '4/5'
+    },
+    leadSide: 'right',
+    story: [
+      { alt: '', caption: 'Selections — fabrics, finishes, and samples', aspect: '4/5' },
+      {
+        src: project('conifer-modern-tudor/powder-room-sage-vanity-2680.jpg'),
+        alt: 'The colour-drenched powder room beneath the Conifer stair, sage walls and vanity',
+        caption: 'Powder room — Conifer Modern Tudor',
+        aspect: '4/5'
+      },
+      {
+        src: project('mccormick-modern-escape/deck-into-screened-porch-3234.jpg'),
+        alt: 'The deck of the Modern Escape at the corner of the screened porch',
+        caption: 'Screened porch — Modern Escape',
+        aspect: '4/5'
+      }
     ]
   }
 ];
 
-const DIFFERENCE_POINTS = [
-  'Design decisions are made early, creating a more seamless and less overwhelming experience',
-  'Each selection is thoughtfully layered to create a cohesive and timeless home',
-  'Documentation is clear and organized, allowing your builder and trades to execute with confidence',
-  'Communication is streamlined so the process feels calm, not chaotic'
-];
+const ARCH_TOP = '9999px 9999px 0 0';
 
-const QUICK_LINKS: [string, string][] = [
-  ['sec-services', 'Services'],
-  ['sec-scope', 'Scope'],
-  ['sec-deliverables', 'Deliverables'],
-  ['sec-process', 'Process'],
-  ['sec-difference', 'The Difference'],
-  ['sec-next', 'Next Steps']
-];
+/**
+ * Scrolls to a door, leaving room for the sticky nav. Shared by the door cards and the nav. Cancelling the native jump
+ * also cancels its focus move, so focus the section by hand — or the next Tab goes back up to the cards.
+ */
+const goTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: smooth ? 'smooth' : 'auto' });
+  el.focus({ preventScroll: true });
+  history.replaceState(null, '', '#' + id);
+};
 
-const Dash = () => (
-  <span
-    style={{
-      position: 'absolute',
-      left: 0,
-      top: '0.85em',
-      width: 12,
-      height: 1,
-      background: color.ink,
-      opacity: 0.45
-    }}
-  />
-);
+function Frame({ photo, sizes, className }: { photo: Photo; sizes: string; className?: string }) {
+  return (
+    <figure className={`m-0 ${className ?? ''}`}>
+      <div style={{ position: 'relative', aspectRatio: photo.aspect, overflow: 'hidden', background: brand.modernTan }}>
+        {photo.src ? (
+          <Image src={photo.src} alt={photo.alt} fill sizes={sizes} style={{ objectFit: 'cover' }} />
+        ) : (
+          <div
+            className="serif"
+            style={{
+              position: 'absolute',
+              inset: 14,
+              border: `1px solid ${color.controlLine}`,
+              display: 'grid',
+              placeItems: 'center',
+              textAlign: 'center',
+              fontStyle: 'italic',
+              fontSize: 20,
+              fontWeight: 300,
+              color: color.inkSoft
+            }}>
+            Photograph to come
+          </div>
+        )}
+      </div>
+      <figcaption style={{ ...text.caption, color: color.inkSoft, marginTop: 12 }}>{photo.caption}</figcaption>
+    </figure>
+  );
+}
+
+function DoorSection({ door, index }: { door: Door; index: number }) {
+  const copy = (
+    <div>
+      <p
+        className="serif"
+        style={{
+          fontSize: 'clamp(26px, 2.6vw, 38px)',
+          fontWeight: 300,
+          fontStyle: 'italic',
+          lineHeight: 1.25,
+          margin: '0 0 28px',
+          maxWidth: '22ch',
+          textWrap: 'balance'
+        }}>
+        {door.tagline}
+      </p>
+      <p style={{ ...text.body, maxWidth: '54ch', margin: 0 }}>{door.body}</p>
+    </div>
+  );
+  // Copy always comes first in the markup, so phones read every door text-first; `order` only flips the desktop row.
+  const lead = (
+    <Frame
+      photo={door.lead}
+      sizes="(max-width: 600px) 100vw, (max-width: 1024px) 440px, 40vw"
+      // Tablets stack the row; uncapped, a portrait lead ran ~1.5 screens tall there. Same cap as the door cards.
+      className={`sm:max-w-[440px] lg:max-w-none ${door.leadSide === 'left' ? 'lg:order-first' : ''}`}
+    />
+  );
+
+  return (
+    <Section
+      as="article"
+      id={door.id}
+      aria-labelledby={`${door.id}-title`}
+      // Focus target for `goTo` only, not a control, so no ring.
+      tabIndex={-1}
+      padY="sm"
+      style={{
+        outline: 'none',
+        scrollMarginTop: 70,
+        background: index % 2 ? 'rgba(31,58,50,0.04)' : undefined
+      }}>
+      {/* Title row: the numeral echoes the door card the reader came through. */}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'clamp(18px, 3vw, 44px)', marginBottom: 64, flexWrap: 'wrap' }}>
+        <span
+          aria-hidden
+          className="serif"
+          style={{ fontSize: 'clamp(64px, 8vw, 128px)', fontWeight: 300, fontStyle: 'italic', lineHeight: 0.8, opacity: 0.45 }}>
+          {door.numeral}
+        </span>
+        <div>
+          <Eyebrow style={{ marginBottom: 14 }}>— Door {door.numeral}</Eyebrow>
+          <h2
+            id={`${door.id}-title`}
+            className="serif"
+            style={{
+              fontSize: 'clamp(44px, 6vw, 96px)',
+              fontWeight: 300,
+              lineHeight: 0.95,
+              letterSpacing: '-0.018em',
+              textTransform: 'uppercase',
+              margin: 0,
+              textWrap: 'balance'
+            }}>
+            {door.name}
+          </h2>
+        </div>
+      </div>
+
+      <Grid cols={door.leadSide === 'right' ? '1.1fr 0.9fr' : '0.9fr 1.1fr'} gap={90} alignItems="center">
+        {copy}
+        {lead}
+      </Grid>
+
+      {/* How we help — numbered so seven items scan as a set, not a wall of text. */}
+      <div style={{ marginTop: 96 }}>
+        <h3 className="micro" style={{ marginBottom: 28, marginTop: 0, letterSpacing: '0.22em' }}>
+          How we help
+        </h3>
+        <Grid as="ol" cols="repeat(2, 1fr)" columnGap={80} rowGap={0} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          {door.help.map((item, i) => (
+            <li
+              key={item}
+              style={{
+                ...text.body,
+                display: 'grid',
+                gridTemplateColumns: '44px 1fr',
+                alignItems: 'baseline',
+                padding: '18px 0',
+                borderTop: `1px solid ${color.hairline}`
+              }}>
+              <span className="serif" aria-hidden style={{ fontStyle: 'italic', fontSize: 22, opacity: mutedOpacity }}>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {item}
+            </li>
+          ))}
+        </Grid>
+      </div>
+
+      {door.band && (
+        <div style={{ marginTop: 96 }}>
+          <Frame photo={door.band} sizes="100vw" />
+        </div>
+      )}
+
+      {/* The story in three frames. The middle one drops, so the row reads as a sequence rather than a grid. */}
+      <Grid cols={{ d: 'repeat(3, 1fr)', t: 'repeat(3, 1fr)', m: '1fr' }} gap={28} alignItems="start" style={{ marginTop: 96 }}>
+        {door.story.map((photo, i) => (
+          <Frame
+            key={photo.caption}
+            photo={photo}
+            sizes="(max-width: 600px) 100vw, 30vw"
+            className={i === 1 ? 'lg:mt-[72px]' : undefined}
+          />
+        ))}
+      </Grid>
+
+      <div style={{ marginTop: 72, display: 'flex', gap: 36, flexWrap: 'wrap' }}>
+        <Link href="/projects" className="micro quick-link" style={{ opacity: 1 }}>
+          View our work →
+        </Link>
+        <Link href="/inquire" className="micro quick-link" style={{ opacity: 1 }}>
+          Start your project →
+        </Link>
+      </div>
+    </Section>
+  );
+}
 
 export default function ServicesPage() {
-  const [refScope, seenScope] = useReveal<HTMLElement>();
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [stuck, setStuck] = useState(false);
+  // Phones only: the door the reader is in (named on the bar's button), and whether its menu is open.
+  const [active, setActive] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const current = DOORS.find(d => d.id === active);
+
+  useEffect(() => {
+    // A door is "current" while it crosses the band just under the bar. Leaving one clears it only if it was current,
+    // so the order entries arrive in does not matter; above the first door and below the last, nothing is current.
+    const io = new IntersectionObserver(
+      entries => {
+        for (const e of entries) setActive(prev => (e.isIntersecting ? e.target.id : prev === e.target.id ? null : prev));
+      },
+      { rootMargin: '-80px 0px -70% 0px' }
+    );
+    for (const door of DOORS) {
+      const el = document.getElementById(door.id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !navRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -213,7 +386,10 @@ export default function ServicesPage() {
       },
       // Negative top margin trips the "stuck" state ~90px early. The first quick link scrolls to `section - 70px`, which
       // would otherwise leave the sentinel just inside the viewport and keep the global header visible.
-      { threshold: 0, rootMargin: '-90px 0px 0px 0px' }
+      // The huge bottom margin counts everything below the fold as "not yet pinned". The sentinel now starts below the
+      // fold (under the doors), and an observer only reports crossings: with a plain viewport root the page loaded with
+      // the site header hidden, and a jump past the sentinel (a #hash load, scroll restore) never registered as pinned.
+      { threshold: 0, rootMargin: '-90px 0px 100000px 0px' }
     );
     io.observe(node);
     return () => {
@@ -224,10 +400,10 @@ export default function ServicesPage() {
 
   return (
     <>
-      {/* Hero — raw <section>: full-bleed, compressed height, absolute-positioned content. */}
-      <section style={{ position: 'relative', height: 'min(62vh, 620px)', overflow: 'hidden' }}>
+      {/* Hero — raw <section>: full-bleed, absolute-positioned content. */}
+      <section style={{ position: 'relative', height: 'min(72vh, 720px)', overflow: 'hidden' }}>
         <HeroImage
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=80"
+          src={project('riverclub-kitchen/open-plan-living-room-kitchen-3306.jpg')}
           alt=""
           fill
           loading="eager"
@@ -248,55 +424,153 @@ export default function ServicesPage() {
           style={{
             position: 'absolute',
             inset: 0,
-            padding: '0 8vw',
+            padding: '0 8vw 72px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'flex-end',
-            paddingBottom: 72,
             color: color.bg
           }}>
           <h1
             className="serif"
             style={{
-              fontSize: 'clamp(44px, 6vw, 96px)',
+              fontSize: 'clamp(56px, 8vw, 128px)',
               lineHeight: 0.95,
               fontWeight: 300,
               letterSpacing: '-0.018em',
-              maxWidth: '14ch',
-              textWrap: 'balance',
               textTransform: 'uppercase',
               margin: 0
             }}>
-            New Build <em style={{ fontWeight: 300, textTransform: 'none' }}>&amp;</em> Renovation Design Services
+            Services
           </h1>
+          <p
+            className="serif"
+            style={{ fontSize: 'clamp(22px, 2.4vw, 32px)', fontWeight: 300, fontStyle: 'italic', margin: '18px 0 0', maxWidth: '32ch' }}>
+            Three doors into a Laurel Leaf home.
+          </p>
         </div>
       </section>
 
-      {/* Bridge band — italic intro between hero and sticky nav */}
-      <div style={{ padding: '46px 8vw 38px', background: color.bg, borderBottom: `1px solid ${color.hairline}` }}>
-        <p
-          className="serif"
-          style={{
-            fontSize: 'clamp(22px, 2.4vw, 30px)',
-            fontWeight: 300,
-            fontStyle: 'italic',
-            lineHeight: 1.35,
-            letterSpacing: '-0.005em',
-            color: color.ink,
-            maxWidth: '46ch',
-            margin: 0
-          }}>
-          A measured guide to how we work — the role we play, the scope we hold, and the rhythm that carries a project from concept through
-          completion.
-        </p>
-      </div>
+      {/* The doors — three ways in, each an anchor to its section below. Desktop gets the arched cards; below 1025px three
+          of them stacked ran ~1.5 screens before any content, so phones and tablets get a list with the arch as a thumbnail. */}
+      <Section padY="sm" aria-label="Our services">
+        <ul className="lg:hidden" style={{ listStyle: 'none', padding: 0, margin: 0, borderTop: `1px solid ${color.hairline}` }}>
+          {DOORS.map(door => (
+            <li key={door.id} style={{ borderBottom: `1px solid ${color.hairline}` }}>
+              <a
+                href={'#' + door.id}
+                onClick={e => goTo(e, door.id)}
+                className="service-door"
+                // Inline display: globals.css gives every phone-width link an unlayered `display: inline-flex`.
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '76px 1fr auto',
+                  alignItems: 'center',
+                  gap: 18,
+                  padding: '18px 0',
+                  color: color.ink
+                }}>
+                <span style={{ display: 'block', padding: 4, border: `1px solid ${color.controlLine}`, borderRadius: ARCH_TOP }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      position: 'relative',
+                      aspectRatio: '4/5',
+                      overflow: 'hidden',
+                      borderRadius: ARCH_TOP,
+                      background: brand.modernTan
+                    }}>
+                    <Image src={door.lead.src} alt="" fill sizes="76px" className="service-door__img" style={{ objectFit: 'cover' }} />
+                  </span>
+                </span>
+                <span style={{ display: 'block' }}>
+                  <span
+                    className="serif"
+                    style={{
+                      display: 'block',
+                      fontSize: 22,
+                      fontWeight: 300,
+                      lineHeight: 1.1,
+                      textTransform: 'uppercase',
+                      textWrap: 'balance'
+                    }}>
+                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, marginRight: 10 }}>
+                      {door.numeral}
+                    </em>
+                    {door.name}
+                  </span>
+                  <span style={{ ...text.caption, display: 'block', color: color.inkSoft, marginTop: 6 }}>{door.tagline}</span>
+                </span>
+                <span aria-hidden className="serif" style={{ fontSize: 22, opacity: mutedOpacity }}>
+                  ↓
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
 
-      {/* Sentinel: flips when the quick-links nav reaches the top */}
+        <div className="hidden lg:block">
+          <Grid as="ul" cols="repeat(3, 1fr)" gap={28} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {DOORS.map(door => (
+              <li key={door.id}>
+                <a
+                  href={'#' + door.id}
+                  onClick={e => goTo(e, door.id)}
+                  className="service-door"
+                  style={{
+                    display: 'block',
+                    color: color.bg,
+                    // The logo's window: an outline arch around the photo's arch, both standing on one baseline. An oversized
+                    // radius resolves to a true semicircle at any width, and the two arcs stay concentric.
+                    padding: 8,
+                    border: `1px solid ${color.controlLine}`,
+                    borderRadius: ARCH_TOP
+                  }}>
+                  <div
+                    className="aspect-[3/4]"
+                    style={{ position: 'relative', overflow: 'hidden', background: brand.modernTan, borderRadius: ARCH_TOP }}>
+                    <Image src={door.lead.src} alt="" fill sizes="30vw" className="service-door__img" style={{ objectFit: 'cover' }} />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.62) 100%)'
+                      }}
+                    />
+                    <div style={{ position: 'absolute', inset: 'auto 0 0 0', padding: 'clamp(22px, 2.4vw, 36px)' }}>
+                      <span className="serif" aria-hidden style={{ fontSize: 40, fontStyle: 'italic', fontWeight: 300, lineHeight: 1 }}>
+                        {door.numeral}
+                      </span>
+                      <span
+                        className="serif"
+                        style={{
+                          display: 'block',
+                          fontSize: 'clamp(28px, 2.4vw, 38px)',
+                          fontWeight: 300,
+                          lineHeight: 1.05,
+                          textTransform: 'uppercase',
+                          margin: '14px 0 12px',
+                          textWrap: 'balance'
+                        }}>
+                        {door.name}
+                      </span>
+                      <span className="micro-sm service-door__enter">Enter →</span>
+                    </div>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </Grid>
+        </div>
+      </Section>
+
+      {/* Sentinel: flips when the door nav reaches the top */}
       <div ref={sentinelRef} aria-hidden style={{ height: 1 }} />
 
-      {/* Quick links — raw <nav>: sticky, with custom 18px vertical padding. */}
+      {/* Door nav — raw <nav>: sticky, so every door stays one click away. */}
       <nav
-        className="px-[24px] py-[18px] sm:px-[8vw]"
+        ref={navRef}
+        aria-label="Services"
+        className="flex items-center gap-[18px] px-[24px] py-[14px] sm:block sm:px-[8vw] sm:py-[18px]"
         style={{
           position: 'sticky',
           top: 0,
@@ -308,612 +582,124 @@ export default function ServicesPage() {
           boxShadow: stuck ? '0 6px 24px rgba(31,58,50,0.06)' : 'none',
           transition: `background ${motion.durFast} ease, border-color ${motion.durFast} ease, box-shadow ${motion.durFast} ease`
         }}>
-        <ul className="flex list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:flex-wrap sm:justify-center sm:gap-[36px] sm:overflow-x-visible sm:pb-0">
-          {QUICK_LINKS.map(([id, label]) => (
-            <li key={id} className="shrink-0 sm:shrink">
-              <a
-                href={'#' + id}
-                className="micro-sm quick-link"
-                onClick={e => {
-                  e.preventDefault();
-                  const el = document.getElementById(id);
-                  if (el) {
-                    const top = el.getBoundingClientRect().top + window.scrollY - 70;
-                    window.scrollTo({ top, behavior: 'smooth' });
-                  }
-                }}>
-                {label}
-              </a>
-            </li>
+        {/* The global header hides while this bar is pinned, so the monogram carries the brand — and the way home — in its place. */}
+        <ArchGlyphDefs />
+        <Link
+          href="/"
+          aria-label="Laurel Leaf Design Studio — home"
+          aria-hidden={!stuck}
+          tabIndex={stuck ? undefined : -1}
+          // Phones collapse it while hidden so the links don't start after an empty gap; from 601px it sits outside the row.
+          // `!` because globals.css gives every phone-width `a` an unlayered `display: inline-flex`, which beats a plain utility.
+          className={`${stuck ? '' : 'max-sm:hidden!'} shrink-0 sm:absolute sm:top-1/2 sm:left-[8vw] sm:-translate-y-1/2`}
+          style={{
+            color: color.ink,
+            opacity: stuck ? 1 : 0,
+            pointerEvents: stuck ? undefined : 'none',
+            transition: `opacity ${motion.durMed} ${motion.ease}`
+          }}>
+          {/* The arched-window mark, static: CoverPanel's arch strokes and baseline (same artwork coordinates) around the LL
+              pair, in one color. Non-scaling strokes, because the artwork's 10-unit line is a fraction of a pixel here. */}
+          <svg viewBox="100 100 958 1300" height={40} fill="currentColor" style={{ display: 'block' }} aria-hidden>
+            <g fill="none" stroke="currentColor" strokeWidth={1}>
+              <path d={ARCH_BASELINE} vectorEffect="non-scaling-stroke" />
+              <path d={ARCH_OUTER} vectorEffect="non-scaling-stroke" />
+              <path d={ARCH} vectorEffect="non-scaling-stroke" />
+            </g>
+            <use href={`#${LL_GLYPH_ID}`} transform="translate(117,173)" />
+            <use href={`#${LL_GLYPH_ID}`} />
+          </svg>
+        </Link>
+        {/* Phones: three names never fit beside the mark at every width, zoom and font, so the bar names the current door
+            and opens the full list beneath it. Nothing has to share a line, so nothing can be cut off. */}
+        <div className="min-w-0 flex-1 sm:hidden">
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="door-menu"
+            onClick={() => setMenuOpen(o => !o)}
+            className="micro-sm flex w-full items-center justify-between gap-[12px] py-[10px] text-left"
+            style={{ color: color.ink, letterSpacing: '0.18em', background: 'none', border: 0, cursor: 'pointer' }}>
+            <span className="min-w-0">{current ? `${current.numeral} · ${current.short}` : 'Our services'}</span>
+            <span aria-hidden className="serif" style={{ fontSize: 22, lineHeight: 1, letterSpacing: 0 }}>
+              {menuOpen ? '−' : '+'}
+            </span>
+          </button>
+          {menuOpen && (
+            <ul
+              id="door-menu"
+              style={{
+                position: 'absolute',
+                top: '100%',
+                left: 0,
+                right: 0,
+                listStyle: 'none',
+                margin: 0,
+                padding: '8px 24px 16px',
+                background: color.bg,
+                borderBottom: `1px solid ${color.inkSoft}`,
+                boxShadow: '0 12px 24px rgba(31,58,50,0.08)'
+              }}>
+              {DOORS.map(door => (
+                <li key={door.id} style={{ borderTop: `1px solid ${color.hairline}` }}>
+                  <a
+                    href={'#' + door.id}
+                    aria-current={active === door.id ? 'true' : undefined}
+                    onClick={e => {
+                      setMenuOpen(false);
+                      goTo(e, door.id);
+                    }}
+                    className="serif"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: 14,
+                      padding: '14px 0',
+                      fontSize: 20,
+                      fontWeight: 300,
+                      lineHeight: 1.2,
+                      textTransform: 'uppercase',
+                      color: color.ink
+                    }}>
+                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, minWidth: 28 }}>
+                      {door.numeral}
+                    </em>
+                    {door.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* From 601px the three links sit in one centred row. Below 1025px they use the short labels. */}
+        <ul className="hidden list-none items-center gap-[22px] sm:flex sm:justify-center sm:px-[44px] lg:flex-wrap lg:gap-[36px]">
+          {DOORS.map((door, i) => (
+            <Fragment key={door.id}>
+              {i > 0 && (
+                <li aria-hidden className="serif" style={{ opacity: 0.4 }}>
+                  ·
+                </li>
+              )}
+              <li>
+                <a href={'#' + door.id} className="micro-sm quick-link" onClick={e => goTo(e, door.id)}>
+                  <span className="lg:hidden">{door.short}</span>
+                  <span className="hidden lg:inline">{door.name}</span>
+                </a>
+              </li>
+            </Fragment>
           ))}
         </ul>
       </nav>
 
-      {/* Services — Our Role */}
-      <Section id="sec-services" padY="sm" style={{ borderBottom: `1px solid ${color.hairline}`, scrollMarginTop: 70 }}>
-        <Grid cols="1.2fr 1fr" gap={80} alignItems="end" style={{ marginBottom: 90 }}>
-          <div>
-            <Eyebrow style={{ marginBottom: 24 }}>— Services</Eyebrow>
-            <h2
-              className="serif"
-              style={{
-                fontSize: 'clamp(56px, 7vw, 110px)',
-                fontWeight: 300,
-                lineHeight: 0.95,
-                letterSpacing: '-0.018em',
-                textTransform: 'uppercase',
-                margin: 0
-              }}>
-              Services
-            </h2>
-            <p style={{ ...text.body, marginTop: 38, maxWidth: '54ch' }}>
-              We guide the design of your home from early planning through construction, bringing clarity to each phase from concept to
-              completion.
-            </p>
-          </div>
-          <div
-            style={{
-              aspectRatio: '4/3',
-              backgroundImage: 'url("https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1400&q=80")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
-        </Grid>
-
-        <Eyebrow style={{ marginBottom: 36 }}>— Our role includes</Eyebrow>
-        <Grid cols="repeat(3, 1fr)" style={{ borderTop: `1px solid ${color.hairline}` }}>
-          {ROLE.map((s, i) => (
-            <article
-              key={s.num}
-              style={{
-                borderBottom: `1px solid ${color.hairline}`,
-                borderRight: i % 3 !== 2 ? `1px solid ${color.hairline}` : 'none',
-                padding: '40px 36px 44px',
-                minHeight: 220,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 20
-              }}>
-              <Eyebrow size="sm">{s.num}</Eyebrow>
-              <div>
-                <h3
-                  className="serif"
-                  style={{
-                    fontSize: 28,
-                    fontWeight: 300,
-                    lineHeight: 1.1,
-                    letterSpacing: '-0.005em',
-                    textTransform: 'uppercase',
-                    marginBottom: 14,
-                    marginTop: 0
-                  }}>
-                  {s.title}
-                </h3>
-                <p style={{ ...text.bodySm, lineHeight: 1.65 }}>{s.desc}</p>
-              </div>
-            </article>
-          ))}
-        </Grid>
-      </Section>
-
-      {/* Scope */}
-      <Section id="sec-scope" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 90 }}>
-        <Grid
-          ref={refScope}
-          cols="1.2fr 1fr"
-          gap={80}
-          alignItems="start"
-          style={{
-            marginBottom: 90,
-            opacity: seenScope ? 1 : 0,
-            transform: seenScope ? 'translateY(0)' : 'translateY(30px)',
-            transition: `all ${motion.durSlow} ${motion.ease}`
-          }}>
-          <div>
-            <Eyebrow style={{ marginBottom: 24 }}>— Scope</Eyebrow>
-            <h2
-              className="serif"
-              style={{
-                fontSize: 'clamp(56px, 7vw, 110px)',
-                fontWeight: 300,
-                lineHeight: 0.95,
-                letterSpacing: '-0.018em',
-                textTransform: 'uppercase',
-                margin: 0
-              }}>
-              Scope
-            </h2>
-            <p style={{ ...text.body, marginTop: 38, maxWidth: '54ch' }}>
-              We manage the design details that shape both the aesthetic and the construction of your home, ensuring every element is
-              considered, coordinated, and fully resolved.
-            </p>
-          </div>
-          <div
-            style={{
-              aspectRatio: '4/3',
-              backgroundImage: 'url("https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
-        </Grid>
-
-        <Grid cols="repeat(2, 1fr)" rowGap={0} columnGap={80}>
-          {SCOPE.map((cat, i) => (
-            <div
-              key={cat.h}
-              style={{
-                padding: '36px 0 40px',
-                borderTop: `1px solid ${color.hairline}`,
-                borderBottom: i >= SCOPE.length - 2 ? `1px solid ${color.hairline}` : 'none'
-              }}>
-              <h3 className="micro" style={{ marginBottom: 22, marginTop: 0, opacity: 0.85, letterSpacing: '0.22em' }}>
-                {cat.h}
-              </h3>
-              <ul style={{ listStyle: 'none', display: 'grid', gap: 12 }}>
-                {cat.items.map(it => (
-                  <li
-                    key={it}
-                    style={{
-                      fontSize: 15,
-                      lineHeight: 1.55,
-                      color: color.ink,
-                      paddingLeft: 22,
-                      position: 'relative'
-                    }}>
-                    <Dash />
-                    {it}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Grid>
-
-        <div
-          style={{
-            marginTop: 80,
-            padding: '38px 44px',
-            borderTop: `1px solid ${color.ink}`,
-            borderBottom: `1px solid ${color.ink}`
-          }}>
-          <p
-            className="serif"
-            style={{
-              fontSize: 'clamp(22px, 2.2vw, 32px)',
-              fontWeight: 300,
-              lineHeight: 1.3,
-              letterSpacing: '0.01em',
-              textTransform: 'uppercase',
-              textWrap: 'balance'
-            }}>
-            Every element is considered in relation to the whole, resulting in a design that is cohesive, functional, and built with
-            intention.
-          </p>
-        </div>
-      </Section>
-
-      {/* Deliverables */}
-      <Section id="sec-deliverables" padY="sm" style={{ borderBottom: `1px solid ${color.hairline}`, scrollMarginTop: 70 }}>
-        <div style={{ marginBottom: 90 }}>
-          <Eyebrow style={{ marginBottom: 24 }}>— Deliverables</Eyebrow>
-          <h2
-            className="serif"
-            style={{
-              fontSize: 'clamp(56px, 7vw, 110px)',
-              fontWeight: 300,
-              lineHeight: 0.95,
-              letterSpacing: '-0.018em',
-              textTransform: 'uppercase',
-              marginBottom: 38,
-              marginTop: 0
-            }}>
-            Deliverables
-          </h2>
-          <p style={{ ...text.body, maxWidth: '60ch' }}>
-            A well-designed project relies on clear, organized documentation. Each client receives a curated set of materials that translate
-            design decisions into a format your builder and trades can easily follow and execute.
-          </p>
-        </div>
-
-        <Grid cols="1.1fr 1fr" gap={90} alignItems="start">
-          <div style={{ display: 'grid', gap: 0 }}>
-            {DELIVERABLES.map((d, i) => (
-              <Grid
-                key={d.h}
-                cols="60px 1fr"
-                gap={30}
-                alignItems="start"
-                style={{
-                  borderTop: `1px solid ${color.hairline}`,
-                  borderBottom: i === DELIVERABLES.length - 1 ? `1px solid ${color.hairline}` : 'none',
-                  padding: '32px 0 36px'
-                }}>
-                <Eyebrow size="sm" style={{ paddingTop: 6 }}>
-                  0{i + 1}
-                </Eyebrow>
-                <div>
-                  <h3 className="micro" style={{ marginBottom: 18, marginTop: 0, letterSpacing: '0.22em' }}>
-                    {d.h}
-                  </h3>
-                  <ul style={{ listStyle: 'none', display: 'grid', gap: 10 }}>
-                    {d.items.map(it => (
-                      <li
-                        key={it}
-                        style={{
-                          fontSize: 15.5,
-                          lineHeight: 1.55,
-                          color: color.ink,
-                          paddingLeft: 22,
-                          position: 'relative'
-                        }}>
-                        <Dash />
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                  {d.footnote && (
-                    <p
-                      className="serif"
-                      style={{
-                        marginTop: 18,
-                        fontSize: 16,
-                        fontStyle: 'italic',
-                        color: color.ink,
-                        lineHeight: 1.55,
-                        maxWidth: '50ch'
-                      }}>
-                      {d.footnote}
-                    </p>
-                  )}
-                </div>
-              </Grid>
-            ))}
-          </div>
-
-          <div style={{ display: 'grid', gap: 24, position: 'sticky', top: 120 }}>
-            <div
-              style={{
-                aspectRatio: '4/3',
-                backgroundImage: 'url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=80")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}
-            />
-            <div
-              style={{
-                aspectRatio: '4/3',
-                backgroundImage: 'url("https://images.unsplash.com/photo-1556909114-44e3e9399a2e?auto=format&fit=crop&w=1400&q=80")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}
-            />
-          </div>
-        </Grid>
-
-        <div style={{ marginTop: 100, paddingTop: 50, borderTop: `1px solid ${color.ink}`, textAlign: 'center' }}>
-          <p
-            className="serif"
-            style={{
-              fontSize: 'clamp(22px, 2.2vw, 32px)',
-              fontWeight: 300,
-              lineHeight: 1.3,
-              letterSpacing: '0.01em',
-              textTransform: 'uppercase',
-              textWrap: 'balance',
-              maxWidth: '32ch',
-              margin: '0 auto'
-            }}>
-            Clear documentation allows the design to be executed with accuracy and consistency.
-          </p>
-        </div>
-      </Section>
-
-      {/* Process */}
-      <Section id="sec-process" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 70 }}>
-        <Grid cols="1fr 1.5fr" gap={80} alignItems="end" style={{ marginBottom: 100 }}>
-          <div>
-            <Eyebrow style={{ marginBottom: 22 }}>— Process</Eyebrow>
-            <h2
-              className="serif"
-              style={{
-                fontSize: 'clamp(56px, 7vw, 130px)',
-                fontWeight: 300,
-                lineHeight: 0.95,
-                letterSpacing: '-0.018em',
-                textTransform: 'uppercase',
-                margin: 0
-              }}>
-              Process
-            </h2>
-          </div>
-          <p style={{ ...text.body, maxWidth: '54ch', justifySelf: 'end', textAlign: 'right' }}>
-            Our process is designed to establish direction early, finalize decisions efficiently, and support the project through
-            construction with clarity and consistency.
-          </p>
-        </Grid>
-
-        <div style={{ display: 'grid', gap: 0 }}>
-          {PROCESS.map(step => (
-            <article
-              key={step.n}
-              className="grid grid-cols-[1fr] lg:grid-cols-[160px_1fr_1.4fr]"
-              style={{ borderTop: `1px solid ${color.hairline}`, padding: '54px 0 60px', gap: 60, alignItems: 'start' }}>
-              <div
-                className="serif"
-                style={{
-                  fontSize: 'clamp(72px, 8vw, 120px)',
-                  fontWeight: 300,
-                  fontStyle: 'italic',
-                  lineHeight: 0.85,
-                  letterSpacing: '-0.02em',
-                  color: color.inkSoft,
-                  opacity: 0.45
-                }}>
-                {step.n}
-              </div>
-              <div>
-                <h3
-                  className="serif"
-                  style={{
-                    fontSize: 'clamp(28px, 2.6vw, 40px)',
-                    fontWeight: 300,
-                    lineHeight: 1.05,
-                    letterSpacing: '-0.005em',
-                    textTransform: 'uppercase',
-                    margin: 0
-                  }}>
-                  {step.h}
-                </h3>
-              </div>
-              <div>
-                <p style={{ ...text.body, fontSize: 16, marginBottom: 20 }}>{step.p}</p>
-                <ul style={{ listStyle: 'none', display: 'grid', gap: 8, marginBottom: step.footnote ? 18 : 0 }}>
-                  {step.bullets.map(b => (
-                    <li
-                      key={b}
-                      style={{
-                        fontSize: 14.5,
-                        lineHeight: 1.55,
-                        color: color.ink,
-                        paddingLeft: 22,
-                        position: 'relative'
-                      }}>
-                      <Dash />
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                {step.footnote && (
-                  <p
-                    className="serif"
-                    style={{
-                      fontSize: 16,
-                      fontStyle: 'italic',
-                      color: color.ink,
-                      lineHeight: 1.55,
-                      maxWidth: '52ch'
-                    }}>
-                    {step.footnote}
-                  </p>
-                )}
-              </div>
-            </article>
-          ))}
-          <div style={{ borderTop: `1px solid ${color.hairline}` }} />
-        </div>
-      </Section>
-
-      {/* The Difference */}
-      <Section id="sec-difference" padY="sm" style={{ background: 'rgba(31,58,50,0.04)', scrollMarginTop: 70 }}>
-        <Grid cols="1fr 1fr" gap={90} alignItems="start" style={{ marginBottom: 90 }}>
-          <div>
-            <Eyebrow style={{ marginBottom: 22 }}>— The Difference</Eyebrow>
-            <h2
-              className="serif"
-              style={{
-                fontSize: 'clamp(56px, 7vw, 110px)',
-                fontWeight: 300,
-                lineHeight: 0.95,
-                letterSpacing: '-0.018em',
-                textTransform: 'uppercase',
-                marginBottom: 40,
-                marginTop: 0
-              }}>
-              The Difference
-            </h2>
-            <div style={{ display: 'grid', gap: 20, fontSize: 16.5, lineHeight: 1.75, color: color.inkSoft, maxWidth: '46ch' }}>
-              <p>
-                A home is more than the sum of its selections, it&apos;s the result of thoughtful decisions made with intention and care.
-              </p>
-              <p>
-                At Laurel Leaf Design Studio, each detail is considered in advance, allowing the design to unfold naturally and cohesively
-                throughout the building process.
-              </p>
-            </div>
-          </div>
-
-          <div
-            style={{
-              aspectRatio: '5/4',
-              backgroundImage: 'url("https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=1400&q=80")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
-        </Grid>
-
-        <div style={{ padding: '54px 56px', background: color.bg, border: `1px solid ${color.hairline}` }}>
-          <h3 className="micro" style={{ marginBottom: 32, marginTop: 0, letterSpacing: '0.22em' }}>
-            What Sets Our Process Apart
-          </h3>
-          <Grid as="ul" cols="repeat(2, 1fr)" rowGap={20} columnGap={56} style={{ listStyle: 'none' }}>
-            {DIFFERENCE_POINTS.map(p => (
-              <li
-                key={p}
-                style={{
-                  fontSize: 16,
-                  lineHeight: 1.6,
-                  color: color.ink,
-                  paddingLeft: 28,
-                  position: 'relative'
-                }}>
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    top: '0.7em',
-                    width: 16,
-                    height: 1,
-                    background: color.ink,
-                    opacity: 0.55
-                  }}
-                />
-                {p}
-              </li>
-            ))}
-          </Grid>
-
-          <Grid cols="1fr 1fr" gap={50} style={{ marginTop: 50, paddingTop: 36, borderTop: `1px solid ${color.hairline}` }}>
-            <div>
-              <h4 className="micro" style={{ marginBottom: 16, marginTop: 0, letterSpacing: '0.22em' }}>
-                The Result
-              </h4>
-              <p style={{ ...text.bodySm, fontSize: 15.5, lineHeight: 1.7 }}>
-                A home that feels collected, intentional, and distinctly yours, rooted in how you live and what you love.
-              </p>
-            </div>
-            <div>
-              <h4 className="micro" style={{ marginBottom: 16, marginTop: 0, letterSpacing: '0.22em' }}>
-                The Experience
-              </h4>
-              <p style={{ ...text.bodySm, fontSize: 15.5, lineHeight: 1.7 }}>
-                A process that feels guided, organized, and thoughtfully handled from beginning to end.
-              </p>
-            </div>
-          </Grid>
-        </div>
-
-        <div style={{ marginTop: 80, paddingTop: 50, borderTop: `1px solid ${color.ink}`, textAlign: 'center' }}>
-          <p
-            className="serif"
-            style={{
-              fontSize: 'clamp(24px, 2.6vw, 38px)',
-              fontWeight: 300,
-              lineHeight: 1.3,
-              letterSpacing: '0.01em',
-              textTransform: 'uppercase',
-              textWrap: 'balance',
-              maxWidth: '34ch',
-              margin: '0 auto'
-            }}>
-            Thoughtful design. Clear direction. A home that feels entirely your own.
-          </p>
-        </div>
-      </Section>
-
-      {/* Next Steps */}
-      <Section id="sec-next" padTop="sm" padBottom="none" style={{ scrollMarginTop: 70 }}>
-        <Eyebrow style={{ marginBottom: 24 }}>— Next Steps</Eyebrow>
-        <h2
-          className="serif"
-          style={{
-            fontSize: 'clamp(56px, 7vw, 130px)',
-            fontWeight: 300,
-            lineHeight: 0.95,
-            letterSpacing: '-0.018em',
-            textTransform: 'uppercase',
-            marginBottom: 70,
-            marginTop: 0
-          }}>
-          Next Steps
-        </h2>
-
-        <Grid cols="1fr 1.1fr" gap={100} alignItems="start">
-          <div style={{ display: 'grid', gap: 22, fontSize: 17, lineHeight: 1.75, color: color.inkSoft, maxWidth: '46ch' }}>
-            <p>Creating a home is a thoughtful process, one that should feel both inspired and well guided from the very beginning.</p>
-            <p>
-              At Laurel Leaf Design Studio, we work closely with you and your builder to bring clarity to each decision, ensuring your home
-              is not only beautiful, but fully considered and ready to be built.
-            </p>
-
-            <div style={{ marginTop: 24, paddingTop: 30, borderTop: `1px solid ${color.hairline}` }}>
-              <h3 className="micro" style={{ marginBottom: 22, marginTop: 0, letterSpacing: '0.22em' }}>
-                Next Steps
-              </h3>
-              <ul style={{ listStyle: 'none', display: 'grid', gap: 14 }}>
-                {[
-                  'Initial design meeting to review your project and goals',
-                  'Development of overall design direction',
-                  'Progression into detailed selections and documentation'
-                ].map((s, i) => (
-                  <li
-                    key={s}
-                    className="serif"
-                    style={{
-                      fontSize: 21,
-                      fontWeight: 300,
-                      lineHeight: 1.4,
-                      paddingLeft: 28,
-                      position: 'relative',
-                      color: color.ink
-                    }}>
-                    <span
-                      style={{
-                        position: 'absolute',
-                        left: 0,
-                        top: '0.65em',
-                        width: 18,
-                        height: 1,
-                        background: color.ink
-                      }}
-                    />
-                    <span className="micro-sm" style={{ marginRight: 14, opacity: mutedOpacity }}>
-                      0{i + 1}
-                    </span>
-                    <em style={{ fontWeight: 300 }}>{s}</em>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <Grid cols="1fr 1fr" gap={18}>
-            <div
-              style={{
-                aspectRatio: '4/5',
-                backgroundImage: 'url("https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}
-            />
-            <div
-              style={{
-                aspectRatio: '4/5',
-                marginTop: 60,
-                backgroundImage: 'url("https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1200&q=80")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}
-            />
-          </Grid>
-        </Grid>
-      </Section>
+      {DOORS.map((door, i) => (
+        <DoorSection key={door.id} door={door} index={i} />
+      ))}
 
       {/* CTA */}
-      <Section padTop="md" padBottom="xl" style={{ textAlign: 'center', marginTop: 80, borderTop: `1px solid ${color.hairline}` }}>
-        <div
-          className="serif"
-          style={{
-            fontSize: 'clamp(20px, 2vw, 28px)',
-            fontStyle: 'italic',
-            fontWeight: 300,
-            opacity: 0.7,
-            marginBottom: 24
-          }}>
-          Begin your project
+      <Section padTop="md" padBottom="xl" style={{ textAlign: 'center', borderTop: `1px solid ${color.hairline}` }}>
+        <div className="serif" style={{ fontSize: 'clamp(20px, 2vw, 28px)', fontStyle: 'italic', fontWeight: 300, marginBottom: 24 }}>
+          Whichever door you choose
         </div>
         <h2
           className="serif"
@@ -930,8 +716,14 @@ export default function ServicesPage() {
           Thoughtful design, <em style={{ fontWeight: 300, textTransform: 'none' }}>carried through to completion.</em>
         </h2>
         <div style={{ display: 'inline-flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Link href="/inquire" className="micro" style={{ padding: '14px 26px', border: `1px solid ${color.ink}`, borderRadius: 100 }}>
-            Schedule an initial meeting
+          <Link
+            href="/inquire"
+            className="micro"
+            style={{ padding: '14px 26px', border: `1px solid ${color.ink}`, borderRadius: 100, background: color.ink, color: color.bg }}>
+            Start your project
+          </Link>
+          <Link href="/projects" className="micro" style={{ padding: '14px 26px', border: `1px solid ${color.ink}`, borderRadius: 100 }}>
+            View our work
           </Link>
         </div>
       </Section>
