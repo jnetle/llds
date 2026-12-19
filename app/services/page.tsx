@@ -222,7 +222,12 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
   );
   // Copy always comes first in the markup, so phones read every door text-first; `order` only flips the desktop row.
   const lead = (
-    <Frame photo={door.lead} sizes="(max-width: 1024px) 100vw, 40vw" className={door.leadSide === 'left' ? 'lg:order-first' : undefined} />
+    <Frame
+      photo={door.lead}
+      sizes="(max-width: 600px) 100vw, (max-width: 1024px) 440px, 40vw"
+      // Tablets stack the row; uncapped, a portrait lead ran ~1.5 screens tall there. Same cap as the door cards.
+      className={`sm:max-w-[440px] lg:max-w-none ${door.leadSide === 'left' ? 'lg:order-first' : ''}`}
+    />
   );
 
   return (
