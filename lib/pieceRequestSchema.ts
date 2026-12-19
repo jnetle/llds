@@ -27,3 +27,13 @@ export const pieceRequestSchema = z.object({
 });
 
 export type PieceRequestInput = z.infer<typeof pieceRequestSchema>;
+
+/** Labels in one place, so the form, the sheet and the studio's email cannot disagree about what was asked. */
+export const PIECE_REQUEST_LABELS: Record<Exclude<keyof PieceRequestInput, 'pieceSlug' | 'website'>, string> = {
+  name: 'Your name',
+  email: 'Email',
+  phone: 'Phone (optional)',
+  quantity: 'How many (optional)',
+  deliverTo: 'Delivering to (optional)',
+  notes: 'Anything else (optional)'
+};

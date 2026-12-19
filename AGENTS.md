@@ -200,9 +200,14 @@ CSS Modules are available and unused. They're the right tool if a component ever
 
 ESLint uses the flat config format (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`. The legacy `.eslintrc` format is not used.
 
-## Forms — submissions currently go nowhere
+## Forms — a Google Sheet and an email, via Apps Script
 
-`/inquire` and `/pieces/<slug>` are the only routes with a server round-trip, and `app/inquire/actions.ts` and `app/pieces/actions.ts` are the only `'use server'` files in the repo. The ClickUp, PDF and confirmation-email pipeline was removed and its replacement is undecided, so **both actions validate and then return an error saying nothing was sent**. Never return `{ ok: true }` before a submission is actually stored: it shows the visitor a "received" panel for a lead nobody has. When a destination lands, update `app/privacy/page.tsx` in the same change, and silently drop submissions whose `website` honeypot is filled.
+`/inquire` and `/pieces/<slug>` are the only routes with a server round-trip, and `app/inquire/actions.ts` and `app/pieces/actions.ts` are the only `'use server'` files in the repo. Each validates, then `sendSubmission` (`lib/formsWebhook.ts`) POSTs the answers to a **Google Apps Script web app bound to the studio's sheet**, which appends a row (tab `Inquiries` or `Piece requests`) and emails the studio with **Reply-To set to the visitor**. It costs nothing; Gmail's quota is ~100 emails/day on a free account. The email's HTML is built on the site in `lib/submissionEmail.ts` (escaped, tested); the script only stores and sends.
+
+- The script's source is `scripts/google-apps-script/Code.gs`, a copy for review — the live code is in the sheet's Apps Script editor, with setup steps at the top of that file. **After editing it, deploy a new version** (Manage deployments → edit → New version), or the `/exec` URL keeps running the old code.
+- Env vars, server-only: `FORMS_WEBHOOK_URL` (the `/exec` URL) and `FORMS_WEBHOOK_SECRET` (must equal the script's `SECRET` property). Set them on Vercel Production; on Preview only if previews should write real rows. Unset means every submission returns an error.
+- **Never return `{ ok: true }` unless the script confirmed the row** — it shows the visitor a "received" panel. The one exception is a filled `website` honeypot, which is dropped silently. A change of destination updates `app/privacy/page.tsx` in the same change.
+- The row is written before the email, so a Gmail failure reports an error to the visitor but the lead is already in the sheet; a retry can duplicate the row.
 
 Adding or changing a question means three files:
 

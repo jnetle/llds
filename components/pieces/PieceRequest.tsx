@@ -9,18 +9,8 @@ import { Field } from '@/components/ui/Field';
 import { Grid } from '@/components/ui/Grid';
 import { Heading } from '@/components/ui/Heading';
 import { CONNECTION_ERROR } from '@/lib/formErrors';
-import { pieceRequestSchema, type PieceRequestInput } from '@/lib/pieceRequestSchema';
+import { PIECE_REQUEST_LABELS, pieceRequestSchema, type PieceRequestInput } from '@/lib/pieceRequestSchema';
 import { color, space, text } from '@/lib/tokens';
-
-/** Labels in one place, so the form and any future copy pass cannot disagree about what was asked. */
-const LABELS: Record<Exclude<keyof PieceRequestInput, 'pieceSlug' | 'website'>, string> = {
-  name: 'Your name',
-  email: 'Email',
-  phone: 'Phone (optional)',
-  quantity: 'How many (optional)',
-  deliverTo: 'Delivering to (optional)',
-  notes: 'Anything else (optional)'
-};
 
 // Copied verbatim from app/inquire/page.tsx, comments included — `width`/`minWidth` are load-bearing: a bare <input>
 // has an intrinsic min-content width of ~177px, which an `auto`-floored grid track must honour, so a two-up row can
@@ -126,10 +116,10 @@ export function PieceRequest({ slug, pieceName }: { slug: string; pieceName: str
       <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={honeypotStyle} />
 
       <Grid cols="1fr 1fr" gap={{ d: 32, m: 24 }}>
-        <Field label={LABELS.name} required error={errors.name?.message}>
+        <Field label={PIECE_REQUEST_LABELS.name} required error={errors.name?.message}>
           <input {...register('name')} aria-invalid={!!errors.name} style={{ ...inputStyle, ...errBorder('name') }} />
         </Field>
-        <Field label={LABELS.email} required error={errors.email?.message}>
+        <Field label={PIECE_REQUEST_LABELS.email} required error={errors.email?.message}>
           <input
             {...register('email')}
             type="email"
@@ -141,19 +131,19 @@ export function PieceRequest({ slug, pieceName }: { slug: string; pieceName: str
       </Grid>
 
       <Grid cols="1fr 1fr" gap={{ d: 32, m: 24 }}>
-        <Field label={LABELS.phone} error={errors.phone?.message}>
+        <Field label={PIECE_REQUEST_LABELS.phone} error={errors.phone?.message}>
           <input {...register('phone')} type="tel" inputMode="tel" style={{ ...inputStyle, ...errBorder('phone') }} />
         </Field>
-        <Field label={LABELS.quantity} error={errors.quantity?.message}>
+        <Field label={PIECE_REQUEST_LABELS.quantity} error={errors.quantity?.message}>
           <input {...register('quantity')} style={{ ...inputStyle, ...errBorder('quantity') }} />
         </Field>
       </Grid>
 
-      <Field label={LABELS.deliverTo} error={errors.deliverTo?.message}>
+      <Field label={PIECE_REQUEST_LABELS.deliverTo} error={errors.deliverTo?.message}>
         <input {...register('deliverTo')} placeholder="City and state is plenty" style={{ ...inputStyle, ...errBorder('deliverTo') }} />
       </Field>
 
-      <Field label={LABELS.notes} error={errors.notes?.message}>
+      <Field label={PIECE_REQUEST_LABELS.notes} error={errors.notes?.message}>
         <textarea {...register('notes')} rows={4} style={textareaBaseStyle} />
       </Field>
 
