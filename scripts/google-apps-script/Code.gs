@@ -81,10 +81,14 @@ function lastHeader_(sheet, width) {
   var firstCol = sheet.getRange(1, 1, last, 1).getValues();
   for (var r = last - 1; r >= 0; r--) {
     if (firstCol[r][0] === 'Received') {
-      return sheet
-        .getRange(r + 1, 1, 1, width)
-        .getValues()[0]
-        .join('\u0000');
+      return (
+        sheet
+          // Capped at the sheet's edge: getRange throws past it. A shorter read never matches a wider header, so a new
+          // question still writes a new header row, and appendRow widens the sheet.
+          .getRange(r + 1, 1, 1, Math.min(width, sheet.getMaxColumns()))
+          .getValues()[0]
+          .join('\u0000')
+      );
     }
   }
   return null;
