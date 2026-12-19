@@ -116,7 +116,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
 
   return (
     <>
-      <div ref={trackRef} className="mag-track">
+      <div ref={trackRef} data-no-reveal className="mag-track">
         <div className="mag-stage">
           <div className="mag-stage__book">
             <button

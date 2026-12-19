@@ -4,6 +4,7 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ScrollToTop } from '@/components/ScrollToTop';
+import { ScrollReveal } from '@/components/ScrollReveal';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { studioSchema, websiteSchema } from '@/lib/schema';
@@ -78,6 +79,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <ScrollToTop />
+        <ScrollReveal />
       </body>
       {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>

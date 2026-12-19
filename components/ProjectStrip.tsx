@@ -34,7 +34,7 @@ export function ProjectStrip({ projects }: Props) {
   );
 
   return (
-    <section ref={trackRef} className="strip-track" style={{ '--strip-count': projects.length } as CSSProperties}>
+    <section ref={trackRef} data-no-reveal className="strip-track" style={{ '--strip-count': projects.length } as CSSProperties}>
       <div className="strip-stage">
         <div className="strip-head">
           <h3

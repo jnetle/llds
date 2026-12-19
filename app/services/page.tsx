@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ARCH, ARCH_BASELINE, ARCH_OUTER, ArchGlyphDefs, LL_GLYPH_ID } from '@/components/ArchGlyph';
 import { HeroImage } from '@/components/ui/HeroImage';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
 import { img } from '@/lib/img';
@@ -22,7 +21,6 @@ const project = (key: string) => img(`projects/${key}`);
 
 type Door = {
   id: string;
-  numeral: string;
   name: string;
   /** The pinned bar's label below 1025px, where the three full names do not fit beside the mark. */
   short: string;
@@ -42,7 +40,6 @@ type Door = {
 const DOORS: Door[] = [
   {
     id: 'new-construction',
-    numeral: 'I',
     name: 'New Home Construction',
     short: 'New Build',
     tagline: 'A cohesive home starts long before construction begins.',
@@ -76,7 +73,6 @@ const DOORS: Door[] = [
   },
   {
     id: 'renovations',
-    numeral: 'II',
     name: 'Renovations',
     short: 'Renovations',
     tagline: 'A fresh perspective on the home you already have.',
@@ -121,7 +117,6 @@ const DOORS: Door[] = [
   },
   {
     id: 'interior-design',
-    numeral: 'III',
     name: 'Full Service Interior Design',
     short: 'Interiors',
     tagline: 'The finishing touches. And everything in between.',
@@ -248,32 +243,20 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
         scrollMarginTop: 70,
         background: index % 2 ? 'rgba(31,58,50,0.04)' : undefined
       }}>
-      {/* Title row: the numeral echoes the door card the reader came through. */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 'clamp(18px, 3vw, 44px)', marginBottom: 64, flexWrap: 'wrap' }}>
-        <span
-          aria-hidden
-          className="serif"
-          style={{ fontSize: 'clamp(64px, 8vw, 128px)', fontWeight: 300, fontStyle: 'italic', lineHeight: 0.8, opacity: 0.45 }}>
-          {door.numeral}
-        </span>
-        <div>
-          <Eyebrow style={{ marginBottom: 14 }}>— Door {door.numeral}</Eyebrow>
-          <h2
-            id={`${door.id}-title`}
-            className="serif"
-            style={{
-              fontSize: 'clamp(44px, 6vw, 96px)',
-              fontWeight: 300,
-              lineHeight: 0.95,
-              letterSpacing: '-0.018em',
-              textTransform: 'uppercase',
-              margin: 0,
-              textWrap: 'balance'
-            }}>
-            {door.name}
-          </h2>
-        </div>
-      </div>
+      <h2
+        id={`${door.id}-title`}
+        className="serif"
+        style={{
+          fontSize: 'clamp(44px, 6vw, 96px)',
+          fontWeight: 300,
+          lineHeight: 0.95,
+          letterSpacing: '-0.018em',
+          textTransform: 'uppercase',
+          margin: '0 0 64px',
+          textWrap: 'balance'
+        }}>
+        {door.name}
+      </h2>
 
       <Grid cols={door.leadSide === 'right' ? '1.1fr 0.9fr' : '0.9fr 1.1fr'} gap={90} alignItems="center">
         {copy}
@@ -493,9 +476,6 @@ export default function ServicesPage() {
                       textTransform: 'uppercase',
                       textWrap: 'balance'
                     }}>
-                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, marginRight: 10 }}>
-                      {door.numeral}
-                    </em>
                     {door.name}
                   </span>
                   <span style={{ ...text.caption, display: 'block', color: color.inkSoft, marginTop: 6 }}>{door.tagline}</span>
@@ -537,9 +517,6 @@ export default function ServicesPage() {
                       }}
                     />
                     <div style={{ position: 'absolute', inset: 'auto 0 0 0', padding: 'clamp(22px, 2.4vw, 36px)' }}>
-                      <span className="serif" aria-hidden style={{ fontSize: 40, fontStyle: 'italic', fontWeight: 300, lineHeight: 1 }}>
-                        {door.numeral}
-                      </span>
                       <span
                         className="serif"
                         style={{
@@ -548,7 +525,7 @@ export default function ServicesPage() {
                           fontWeight: 300,
                           lineHeight: 1.05,
                           textTransform: 'uppercase',
-                          margin: '14px 0 12px',
+                          margin: '0 0 12px',
                           textWrap: 'balance'
                         }}>
                         {door.name}
@@ -620,7 +597,7 @@ export default function ServicesPage() {
             onClick={() => setMenuOpen(o => !o)}
             className="micro-sm flex w-full items-center justify-between gap-[12px] py-[10px] text-left"
             style={{ color: color.ink, letterSpacing: '0.18em', background: 'none', border: 0, cursor: 'pointer' }}>
-            <span className="min-w-0">{current ? `${current.numeral} · ${current.short}` : 'Our services'}</span>
+            <span className="min-w-0">{current ? current.short : 'Our services'}</span>
             <span aria-hidden className="serif" style={{ fontSize: 22, lineHeight: 1, letterSpacing: 0 }}>
               {menuOpen ? '−' : '+'}
             </span>
@@ -661,9 +638,6 @@ export default function ServicesPage() {
                       textTransform: 'uppercase',
                       color: color.ink
                     }}>
-                    <em aria-hidden style={{ fontWeight: 300, textTransform: 'none', opacity: mutedOpacity, minWidth: 28 }}>
-                      {door.numeral}
-                    </em>
                     {door.name}
                   </a>
                 </li>

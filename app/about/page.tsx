@@ -119,6 +119,7 @@ export default function AboutPage() {
         </div>
         <div
           ref={ref}
+          data-no-reveal
           style={{
             opacity: seen ? 1 : 0,
             transform: seen ? 'translateY(0)' : 'translateY(30px)',

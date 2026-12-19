@@ -330,6 +330,7 @@ export default function InquirePage() {
           at opacity 0 with no recovery path. Per-band entrance fades had the
           same problem and were removed in globals.css. */}
       <form
+        data-no-reveal
         onSubmit={onSubmit}
         style={{
           padding: 0,

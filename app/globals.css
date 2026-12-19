@@ -1214,7 +1214,8 @@ textarea[aria-invalid='true']:focus-visible {
 
 .reveal.is-in {
   opacity: 1;
-  transform: translateY(0);
+  /* none, not translateY(0): any transform makes the block a containing block for fixed descendants. */
+  transform: none;
 }
 
 /* (scripting: none) is the load-bearing arm — with no JS nothing adds `.is-in`, so the images would sit at opacity 0
