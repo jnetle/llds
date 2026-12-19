@@ -25,7 +25,6 @@ export async function submitInquiry(raw: unknown): Promise<SubmitResult> {
   });
 
   const sent = await sendSubmission({
-    kind: 'inquiry',
     subject: `${answers.name} submitted an inquiry for ${SITE.name}`,
     name: answers.name,
     email: answers.email,

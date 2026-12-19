@@ -3,7 +3,8 @@
  *
  * This file is a copy kept in the repo for review; the live code is in the sheet's Apps Script editor.
  * Setup (see AGENTS.md "Forms"):
- *   1. Sheet tab: "Inquiries" (created on first submission if missing).
+ *   1. Sheet tab: "Inquiries" (created on first submission if missing). A header row is written first, and again
+ *      whenever the questions change.
  *   2. Project Settings → Script properties: SECRET (same value as FORMS_WEBHOOK_SECRET on Vercel), NOTIFY_EMAIL.
  *   3. Deploy → New deployment → Web app, Execute as: Me, Who has access: Anyone. The /exec URL is FORMS_WEBHOOK_URL.
  *   After editing: Deploy → Manage deployments → edit → Version: New version, or the URL keeps running the old code.
@@ -11,7 +12,7 @@
  * The site builds the email HTML (lib/submissionEmail.ts); this script only stores and sends.
  */
 
-var TABS = { inquiry: 'Inquiries' };
+var TAB = 'Inquiries';
 
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();
@@ -22,43 +23,67 @@ function doPost(e) {
     return reply_({ ok: false, error: 'bad json' });
   }
   if (!data || data.secret !== props.getProperty('SECRET')) return reply_({ ok: false, error: 'unauthorized' });
-  if (!TABS[data.kind] || !Array.isArray(data.fields) || !data.email) return reply_({ ok: false, error: 'bad payload' });
+  if (!Array.isArray(data.fields) || !data.email) return reply_({ ok: false, error: 'bad payload' });
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     var book = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = book.getSheetByName(TABS[data.kind]) || book.insertSheet(TABS[data.kind]);
+    var sheet = book.getSheetByName(TAB) || book.insertSheet(TAB);
     var labels = data.fields.map(function (f) {
       return f[0];
     });
     var values = data.fields.map(function (f) {
       return asText_(f[1]);
     });
-    if (sheet.getLastRow() === 0) sheet.appendRow(['Received'].concat(labels));
+    // A new header row whenever the questions change, so rows never sit under the wrong headings.
+    var header = ['Received'].concat(labels);
+    if (lastHeader_(sheet) !== header.join('\u0000')) sheet.appendRow(header);
     sheet.appendRow([new Date()].concat(values));
   } finally {
     lock.releaseLock();
   }
 
-  // Row is saved before the email, so a Gmail quota error never loses the lead.
-  MailApp.sendEmail({
-    to: props.getProperty('NOTIFY_EMAIL'),
-    replyTo: data.email.replyTo,
-    subject: data.email.subject,
-    body: data.email.text,
-    htmlBody: data.email.html,
-    name: 'Laurel Leaf website',
-    // The site sends the logo's bytes; the html refers to it as cid:<logoCid>.
-    inlineImages: data.email.logo
-      ? (function (images) {
-          images[data.email.logoCid] = Utilities.newBlob(Utilities.base64Decode(data.email.logo), 'image/png', 'logo.png');
-          return images;
-        })({})
-      : undefined
-  });
+  // The row is the record. A failed email (Gmail quota, a bad subject) is logged to Executions, not reported to the
+  // visitor, who would otherwise be told "not sent" for a lead that is saved and then resubmit it.
+  try {
+    MailApp.sendEmail({
+      to: props.getProperty('NOTIFY_EMAIL'),
+      replyTo: data.email.replyTo,
+      subject: data.email.subject,
+      body: data.email.text,
+      htmlBody: data.email.html,
+      name: 'Laurel Leaf website',
+      // The site sends the logo's bytes; the html refers to it as cid:<logoCid>.
+      inlineImages: data.email.logo
+        ? (function (images) {
+            images[data.email.logoCid] = Utilities.newBlob(Utilities.base64Decode(data.email.logo), 'image/png', 'logo.png');
+            return images;
+          })({})
+        : undefined
+    });
+  } catch (err) {
+    console.error('Inquiry saved but email failed: ' + err);
+  }
 
   return reply_({ ok: true });
+}
+
+// The most recent header row: the last row whose first cell is the literal 'Received'.
+function lastHeader_(sheet) {
+  var last = sheet.getLastRow();
+  if (last === 0) return null;
+  var firstCol = sheet.getRange(1, 1, last, 1).getValues();
+  for (var r = last - 1; r >= 0; r--) {
+    if (firstCol[r][0] === 'Received') {
+      return sheet
+        .getRange(r + 1, 1, 1, sheet.getLastColumn())
+        .getValues()[0]
+        .filter(String)
+        .join('\u0000');
+    }
+  }
+  return null;
 }
 
 // Visitor text starting with = + - @ would run as a sheet formula; a leading apostrophe stores it as plain text.

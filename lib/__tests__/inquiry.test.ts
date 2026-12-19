@@ -92,7 +92,6 @@ describe('submitInquiry', () => {
     const body = postedBody(fetchMock);
     expect(body).toMatchObject({
       secret: 's3cret',
-      kind: 'inquiry',
       email: { replyTo: VALID.email, subject: "D'Angelo Jones submitted an inquiry for Laurel Leaf Design Studio", logoCid: 'logo' }
     });
     expect(body.email.logo).toMatch(/^iVBOR/); // PNG bytes, base64

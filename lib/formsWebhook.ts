@@ -20,8 +20,6 @@ const readLogo = (): string | null => {
 };
 
 export type Submission = {
-  /** Picks the sheet tab. Only `inquiry` (tab `Inquiries`) exists today. */
-  kind: 'inquiry';
   subject: string;
   name: string;
   /** The visitor's address; the email's Reply-To, so replying writes back to them. */
@@ -38,7 +36,7 @@ export type Submission = {
  * sends the studio's email. True only when the script confirms both, so a caller can never show "received" for a
  * lead that was lost. Server-only: it sends the shared secret.
  */
-export async function sendSubmission({ kind, subject, name, email, sentence, preview, fields }: Submission): Promise<boolean> {
+export async function sendSubmission({ subject, name, email, sentence, preview, fields }: Submission): Promise<boolean> {
   const config = getFormsWebhook();
   if (!config) {
     console.error('[forms] FORMS_WEBHOOK_URL / FORMS_WEBHOOK_SECRET unset; submission not stored');
@@ -52,7 +50,6 @@ export async function sendSubmission({ kind, subject, name, email, sentence, pre
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         secret: config.secret,
-        kind,
         fields,
         email: {
           subject,
@@ -62,7 +59,9 @@ export async function sendSubmission({ kind, subject, name, email, sentence, pre
           ...buildSubmissionEmail({ name, sentence, preview, fields })
         }
       }),
-      signal: AbortSignal.timeout(10_000)
+      // Apps Script can take several seconds to cold-start; giving up early tells the visitor "not sent" for a row
+      // the script goes on to save.
+      signal: AbortSignal.timeout(25_000)
     });
     const body: unknown = await res.json().catch(() => null);
     if (res.ok && (body as { ok?: unknown } | null)?.ok === true) return true;
