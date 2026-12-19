@@ -22,7 +22,9 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: 'bad json' });
   }
-  if (!data || data.secret !== props.getProperty('SECRET')) return reply_({ ok: false, error: 'unauthorized' });
+  var secret = props.getProperty('SECRET');
+  // `!secret` first: an unset property is null, and a request sending "secret": null would otherwise match it.
+  if (!secret || !data || data.secret !== secret) return reply_({ ok: false, error: 'unauthorized' });
   if (!Array.isArray(data.fields) || !data.email) return reply_({ ok: false, error: 'bad payload' });
   // Checked up front: email failures are swallowed below, so without this every lead would be saved and never sent.
   if (!props.getProperty('NOTIFY_EMAIL')) return reply_({ ok: false, error: 'NOTIFY_EMAIL unset' });
@@ -88,10 +90,11 @@ function lastHeader_(sheet) {
   return null;
 }
 
-// Visitor text starting with = + - @ would run as a sheet formula; a leading apostrophe stores it as plain text.
+// A leading apostrophe stores the answer exactly as typed: no formulas (=, +, -, @), and no auto-conversion of "6/1"
+// to a date or "0803…" to a number that drops its zero. Sheets hides the apostrophe.
 function asText_(value) {
   var s = String(value == null ? '' : value);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return s ? "'" + s : s;
 }
 
 function reply_(obj) {
