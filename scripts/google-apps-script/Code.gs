@@ -42,7 +42,7 @@ function doPost(e) {
     });
     // A new header row whenever the questions change, so rows never sit under the wrong headings.
     var header = ['Received'].concat(labels);
-    if (lastHeader_(sheet) !== header.join('\u0000')) sheet.appendRow(header);
+    if (lastHeader_(sheet, header.length) !== header.join('\u0000')) sheet.appendRow(header);
     sheet.appendRow([new Date()].concat(values));
   } finally {
     lock.releaseLock();
@@ -73,17 +73,17 @@ function doPost(e) {
   return reply_({ ok: true });
 }
 
-// The most recent header row: the last row whose first cell is the literal 'Received'.
-function lastHeader_(sheet) {
+// The first `width` cells of the most recent header row (the last row whose first cell is 'Received'). Only the form's
+// own columns are compared, so a column the studio adds after them (a "Status", say) never triggers a new header.
+function lastHeader_(sheet, width) {
   var last = sheet.getLastRow();
   if (last === 0) return null;
   var firstCol = sheet.getRange(1, 1, last, 1).getValues();
   for (var r = last - 1; r >= 0; r--) {
     if (firstCol[r][0] === 'Received') {
       return sheet
-        .getRange(r + 1, 1, 1, sheet.getLastColumn())
+        .getRange(r + 1, 1, 1, width)
         .getValues()[0]
-        .filter(String)
         .join('\u0000');
     }
   }
