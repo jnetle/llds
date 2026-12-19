@@ -303,12 +303,12 @@ function DoorSection({ door, index }: { door: Door; index: number }) {
       )}
 
       {/* The story in three frames. The middle one drops, so the row reads as a sequence rather than a grid. */}
-      <Grid cols={{ d: 'repeat(3, 1fr)', m: '1fr' }} gap={28} alignItems="start" style={{ marginTop: 96 }}>
+      <Grid cols={{ d: 'repeat(3, 1fr)', t: 'repeat(3, 1fr)', m: '1fr' }} gap={28} alignItems="start" style={{ marginTop: 96 }}>
         {door.story.map((photo, i) => (
           <Frame
             key={photo.caption}
             photo={photo}
-            sizes="(max-width: 1024px) 100vw, 30vw"
+            sizes="(max-width: 600px) 100vw, 30vw"
             className={i === 1 ? 'lg:mt-[72px]' : undefined}
           />
         ))}
@@ -432,7 +432,7 @@ export default function ServicesPage() {
                     src={door.lead.src}
                     alt=""
                     fill
-                    sizes="(max-width: 1024px) 100vw, 30vw"
+                    sizes="(max-width: 600px) 100vw, (max-width: 1024px) 440px, 30vw"
                     className="service-door__img"
                     style={{ objectFit: 'cover' }}
                   />
@@ -515,7 +515,7 @@ export default function ServicesPage() {
             <use href={`#${LL_GLYPH_ID}`} />
           </svg>
         </Link>
-        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:flex-wrap sm:justify-center sm:gap-[36px] sm:px-[44px] sm:overflow-x-visible sm:pb-0">
+        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:px-[44px] lg:flex-wrap lg:justify-center lg:gap-[36px] lg:overflow-x-visible lg:pb-0">
           {DOORS.map((door, i) => (
             <Fragment key={door.id}>
               {i > 0 && (
@@ -523,7 +523,7 @@ export default function ServicesPage() {
                   ·
                 </li>
               )}
-              <li className="shrink-0 sm:shrink">
+              <li className="shrink-0 lg:shrink">
                 <a href={'#' + door.id} className="micro-sm quick-link" onClick={e => goTo(e, door.id)}>
                   {door.name}
                 </a>
