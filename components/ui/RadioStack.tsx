@@ -1,4 +1,4 @@
-import { color } from '@/lib/tokens';
+import { color, text } from '@/lib/tokens';
 
 export type RadioStackProps = {
   name: string;
@@ -10,16 +10,16 @@ export type RadioStackProps = {
 
 export function RadioStack({ name, options, value, onChange, hasError }: RadioStackProps) {
   return (
-    <div style={{ display: 'grid', gap: 14, marginTop: 8 }}>
+    <div style={{ display: 'grid', gap: 14 }}>
       {options.map(opt => (
-        <label key={opt} style={{ display: 'flex', alignItems: 'flex-start', gap: 14, cursor: 'pointer', fontSize: 16, lineHeight: 1.5 }}>
+        <label key={opt} style={{ ...text.label, display: 'flex', alignItems: 'flex-start', gap: 14, cursor: 'pointer' }}>
           <input
             type="radio"
             name={name}
             value={opt}
             checked={value === opt}
             onChange={() => onChange(opt)}
-            style={{ marginTop: 5, accentColor: hasError ? color.error : color.ink }}
+            style={{ width: 18, height: 18, flexShrink: 0, marginTop: 3, accentColor: hasError ? color.error : color.ink }}
           />
           <span>{opt}</span>
         </label>

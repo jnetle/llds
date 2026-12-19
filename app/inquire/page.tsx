@@ -14,7 +14,7 @@ import { Chip } from '@/components/ui/Chip';
 import { RadioPills } from '@/components/ui/RadioPills';
 import { RadioStack } from '@/components/ui/RadioStack';
 import { BandHeader } from './BandHeader';
-import { color, text } from '@/lib/tokens';
+import { color, space, text } from '@/lib/tokens';
 import {
   inquirySchema,
   type InquiryInput,
@@ -49,9 +49,10 @@ import { submitInquiry } from './actions';
 const inputStyle: CSSProperties = {
   background: 'transparent',
   border: 'none',
-  borderBottom: `1px solid ${color.hairline}`,
+  borderBottom: `1px solid ${color.controlLine}`,
   padding: '12px 0',
   fontSize: 17,
+  fontWeight: 400,
   color: color.ink,
   fontFamily: 'inherit',
   width: '100%',
@@ -63,9 +64,10 @@ const inputStyle: CSSProperties = {
 // shorthand and silently strip the bottom border.
 const textareaBaseStyle: CSSProperties = {
   background: 'transparent',
-  border: `1px solid ${color.hairline}`,
+  border: `1px solid ${color.controlLine}`,
   padding: '14px 16px',
   fontSize: 17,
+  fontWeight: 400,
   color: color.ink,
   fontFamily: 'inherit',
   width: '100%',
@@ -91,9 +93,12 @@ const pageColumnStyle: CSSProperties = {
   marginInline: 'auto'
 };
 
+// One gap between questions everywhere, including the two-up contact row, so the form reads at a single rhythm.
+const QUESTION_GAP = space[6];
+
 const fieldsetStyle: CSSProperties = {
   display: 'grid',
-  gap: 28,
+  gap: QUESTION_GAP,
   border: 'none',
   padding: 0,
   margin: 0,
@@ -101,12 +106,12 @@ const fieldsetStyle: CSSProperties = {
 };
 
 /**
- /**
-  * One numbered band: sticky numeral rail beside its fieldset, collapsing to one column at ≤1024px via a <Grid> tier
-  * rather than a `useCompact` read, so the server-rendered markup is already correct. Padding is bespoke (the
-  * <Section> presets have no 64/72 step), hence literal Tailwind classes.
-  */
+ * One numbered band: sticky numeral rail beside its fieldset, collapsing to one column at ≤1024px via a <Grid> tier
+ * rather than a `useCompact` read, so the server-rendered markup is already correct. Padding is bespoke (the
+ * <Section> presets have no 64/72 step), hence literal Tailwind classes.
+ */
 function FormBand({ numeral, label, children }: { numeral: string; label: string; children: ReactNode }) {
+  const headingId = `band-${numeral}`;
   return (
     <Grid
       as="section"
@@ -114,8 +119,10 @@ function FormBand({ numeral, label, children }: { numeral: string; label: string
       cols="minmax(220px, 280px) minmax(0, 1fr)"
       gap={{ d: 80, m: 24 }}
       alignItems="start">
-      <BandHeader numeral={numeral} label={label} />
-      <fieldset style={fieldsetStyle}>{children}</fieldset>
+      <BandHeader id={headingId} numeral={numeral} label={label} />
+      <fieldset aria-labelledby={headingId} style={fieldsetStyle}>
+        {children}
+      </fieldset>
     </Grid>
   );
 }
@@ -313,9 +320,7 @@ export default function InquirePage() {
               Due to the level of detail and involvement required, we take on a limited number of projects at a time and prioritise those
               with clearly defined scope, timeline, and investment.
             </p>
-            <p className="micro-sm" style={{ marginTop: 24, marginBottom: 0, opacity: 0.5 }}>
-              ∗ Indicates a required field
-            </p>
+            <p style={{ ...text.caption, marginTop: 24, marginBottom: 0 }}>* Indicates a required field</p>
           </div>
         </Grid>
       </section>
@@ -336,7 +341,7 @@ export default function InquirePage() {
 
         {/* 01 — CONTACT INFORMATION */}
         <FormBand numeral="01" label="Contact Information">
-          <Grid cols="minmax(0, 1fr) minmax(0, 1fr)" gap={36}>
+          <Grid cols="minmax(0, 1fr) minmax(0, 1fr)" rowGap={QUESTION_GAP} columnGap={36}>
             <Field label={QUESTIONS.name} required name="name" error={errors.name?.message} registerRef={refSetters.name}>
               <input {...register('name')} aria-invalid={!!errors.name} style={{ ...inputStyle, ...errInputBorder('name') }} />
             </Field>
@@ -376,7 +381,7 @@ export default function InquirePage() {
               control={control}
               name="projectType"
               render={({ field }) => (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {PROJECT_TYPES.map(t => (
                     <Chip
                       key={t}
@@ -389,7 +394,12 @@ export default function InquirePage() {
               )}
             />
             <ShowWhen control={control} name="projectType" when={v => v.length > 0}>
-              <input {...register('projectTypeOther')} placeholder="Other (optional)" style={{ ...inputStyle, marginTop: 14 }} />
+              <input
+                {...register('projectTypeOther')}
+                aria-label={QUESTIONS.projectTypeOther}
+                placeholder="Other (optional)"
+                style={{ ...inputStyle, marginTop: 4 }}
+              />
             </ShowWhen>
           </Field>
 
@@ -398,7 +408,7 @@ export default function InquirePage() {
               control={control}
               name="areas"
               render={({ field }) => (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {AREAS.map(a => (
                     <Chip
                       key={a}
@@ -433,7 +443,7 @@ export default function InquirePage() {
               placeholder="The site, the household, what you'd like the home to feel like, what's prompting the project…"
               style={{
                 ...textareaBaseStyle,
-                border: `1px solid ${errors.description ? color.error : color.hairline}`,
+                border: `1px solid ${errors.description ? color.error : color.controlLine}`,
                 minHeight: 140
               }}
             />
@@ -562,7 +572,7 @@ export default function InquirePage() {
 
         {/* 06 — INVESTMENT */}
         <FormBand numeral="06" label="Investment">
-          <p style={{ ...text.bodySm, maxWidth: '60ch', marginTop: -8 }}>
+          <p style={{ ...text.bodySm, maxWidth: '60ch', margin: 0 }}>
             Thoughtful planning and realistic budgeting are essential to creating a cohesive, well-executed home. Design fees vary based on
             scope, level of detail, and overall project complexity. The following helps us align expectations from the beginning.
           </p>
@@ -573,15 +583,36 @@ export default function InquirePage() {
             name="investment"
             error={errors.investment?.message}
             registerRef={refSetters.investment}>
-            <select
-              {...register('investment')}
-              aria-invalid={!!errors.investment}
-              style={{ ...inputStyle, ...errInputBorder('investment'), appearance: 'none', cursor: 'pointer' }}>
-              <option value="">Please select —</option>
-              {INVESTMENT_RANGES.map(r => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
+            {/* `appearance: none` drops the native arrow (and its system box), so the chevron is drawn back on top. */}
+            <div style={{ position: 'relative' }}>
+              <select
+                {...register('investment')}
+                aria-invalid={!!errors.investment}
+                style={{ ...inputStyle, ...errInputBorder('investment'), appearance: 'none', cursor: 'pointer', paddingRight: 32 }}>
+                <option value="">Please select —</option>
+                {INVESTMENT_RANGES.map(r => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="8"
+                viewBox="0 0 14 8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                style={{
+                  position: 'absolute',
+                  right: 4,
+                  top: '50%',
+                  marginTop: -4,
+                  pointerEvents: 'none',
+                  color: errors.investment ? color.error : color.ink
+                }}>
+                <path d="M1 1l6 6 6-6" />
+              </svg>
+            </div>
           </Field>
 
           <Field
@@ -772,7 +803,7 @@ export default function InquirePage() {
               placeholder="A few words, a few references, or what you keep coming back to…"
               style={{
                 ...textareaBaseStyle,
-                border: `1px solid ${errors.style ? color.error : color.hairline}`,
+                border: `1px solid ${errors.style ? color.error : color.controlLine}`,
                 minHeight: 100
               }}
             />
@@ -789,7 +820,7 @@ export default function InquirePage() {
               control={control}
               name="priorities"
               render={({ field }) => (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {PRIORITIES.map(p => {
                     const active = field.value.includes(p);
                     const atCap = field.value.length >= PRIORITIES_MAX;
@@ -814,7 +845,7 @@ export default function InquirePage() {
 
         {/* 10 — COMMUNICATION + PROCESS */}
         <FormBand numeral="10" label="Communication + Process">
-          <p style={{ ...text.bodySm, maxWidth: '60ch', marginTop: -8 }}>
+          <p style={{ ...text.bodySm, maxWidth: '60ch', margin: 0 }}>
             To maintain organization and clarity across all projects, communication is handled primarily through email and scheduled
             meetings.
           </p>
@@ -856,7 +887,7 @@ export default function InquirePage() {
               placeholder='Family rhythms, pets, art collections, accessibility needs, anything that feels relevant — or write "nothing else"'
               style={{
                 ...textareaBaseStyle,
-                border: `1px solid ${errors.anythingElse ? color.error : color.hairline}`,
+                border: `1px solid ${errors.anythingElse ? color.error : color.controlLine}`,
                 minHeight: 110
               }}
             />
@@ -887,12 +918,10 @@ export default function InquirePage() {
                 background: 'rgba(139, 58, 46, 0.04)',
                 animation: 'errorIn 0.4s cubic-bezier(.22,.61,.36,1)'
               }}>
-              <div className="micro-sm" style={{ color: color.error, opacity: 0.95 }}>
+              <div className="micro" style={{ color: color.error }}>
                 — A few details still missing
               </div>
-              <p
-                className="serif"
-                style={{ fontSize: 18, fontStyle: 'italic', fontWeight: 300, lineHeight: 1.5, color: color.error, margin: 0 }}>
+              <p style={{ ...text.label, color: color.error, margin: 0 }}>
                 Before we can send your inquiry, please share{' '}
                 {errorEntries.length === 1 ? 'one more thing' : `${errorEntries.length} more details`}.
               </p>
@@ -903,9 +932,9 @@ export default function InquirePage() {
                       type="button"
                       onClick={() => scrollToField(k)}
                       style={{
-                        fontSize: 14,
+                        ...text.caption,
                         color: color.error,
-                        opacity: 0.85,
+                        textAlign: 'left',
                         borderBottom: `1px solid ${color.error}`,
                         paddingBottom: 1,
                         cursor: 'pointer'
@@ -919,15 +948,12 @@ export default function InquirePage() {
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
             <div style={{ display: 'grid', gap: 10, maxWidth: '46ch' }}>
-              <p className="micro-sm" style={{ opacity: 0.55, lineHeight: 1.6, margin: 0 }}>
+              <p style={{ ...text.caption, margin: 0 }}>
                 By submitting, you agree to be contacted regarding your project. Your details remain private and are never shared with third
                 parties.
               </p>
               {serverError && (
-                <p
-                  role="alert"
-                  className="serif"
-                  style={{ fontSize: 14, fontStyle: 'italic', fontWeight: 300, color: color.error, margin: 0 }}>
+                <p role="alert" style={{ ...text.caption, color: color.error, margin: 0 }}>
                   {serverError}
                 </p>
               )}

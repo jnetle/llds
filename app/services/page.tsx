@@ -7,7 +7,7 @@ import { HeroImage } from '@/components/ui/HeroImage';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Grid } from '@/components/ui/Grid';
 import { Section } from '@/components/ui/Section';
-import { color, motion, text } from '@/lib/tokens';
+import { color, motion, mutedOpacity, text } from '@/lib/tokens';
 
 const ROLE = [
   {
@@ -870,7 +870,7 @@ export default function ServicesPage() {
                         background: color.ink
                       }}
                     />
-                    <span className="micro-sm" style={{ marginRight: 14, opacity: 0.55 }}>
+                    <span className="micro-sm" style={{ marginRight: 14, opacity: mutedOpacity }}>
                       0{i + 1}
                     </span>
                     <em style={{ fontWeight: 300 }}>{s}</em>

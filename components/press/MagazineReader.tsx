@@ -162,7 +162,7 @@ export function MagazineReader({ pages }: { pages: MagazinePage[] }) {
           </div>
 
           <div className="mag-stage__aside">
-            <Eyebrow size="sm" opacity={0.55} style={{ letterSpacing: '0.26em', marginBottom: 26 }}>
+            <Eyebrow size="sm" style={{ letterSpacing: '0.26em', marginBottom: 26 }}>
               Aiken Hound &amp; Home · Winter 2024
             </Eyebrow>
             <div className="mag-quotes">

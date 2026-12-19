@@ -111,7 +111,7 @@ export default function AboutPage() {
               <div className="serif" style={{ fontSize: 26, fontWeight: 300, fontStyle: 'italic', letterSpacing: '0.01em' }}>
                 Maria Rhinehart
               </div>
-              <Eyebrow size="sm" opacity={0.6} style={{ marginTop: 8 }}>
+              <Eyebrow size="sm" style={{ marginTop: 8 }}>
                 Founder &amp; Interior Designer
               </Eyebrow>
             </div>
