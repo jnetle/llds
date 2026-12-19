@@ -340,7 +340,10 @@ export default function ServicesPage() {
       },
       // Negative top margin trips the "stuck" state ~90px early. The first quick link scrolls to `section - 70px`, which
       // would otherwise leave the sentinel just inside the viewport and keep the global header visible.
-      { threshold: 0, rootMargin: '-90px 0px 0px 0px' }
+      // The huge bottom margin counts everything below the fold as "not yet pinned". The sentinel now starts below the
+      // fold (under the doors), and an observer only reports crossings: with a plain viewport root the page loaded with
+      // the site header hidden, and a jump past the sentinel (a #hash load, scroll restore) never registered as pinned.
+      { threshold: 0, rootMargin: '-90px 0px 100000px 0px' }
     );
     io.observe(node);
     return () => {
@@ -488,7 +491,8 @@ export default function ServicesPage() {
           aria-hidden={!stuck}
           tabIndex={stuck ? undefined : -1}
           // Phones collapse it while hidden so the links don't start after an empty gap; from 601px it sits outside the row.
-          className={`${stuck ? 'block' : 'hidden'} shrink-0 sm:absolute sm:top-1/2 sm:left-[8vw] sm:block sm:-translate-y-1/2`}
+          // `!` because globals.css gives every phone-width `a` an unlayered `display: inline-flex`, which beats a plain utility.
+          className={`${stuck ? '' : 'max-sm:hidden!'} shrink-0 sm:absolute sm:top-1/2 sm:left-[8vw] sm:-translate-y-1/2`}
           style={{
             color: color.ink,
             opacity: stuck ? 1 : 0,
@@ -498,7 +502,7 @@ export default function ServicesPage() {
           {/* The arched-window mark, static: CoverPanel's arch strokes and baseline (same artwork coordinates) around the LL
               pair, in one color. Non-scaling strokes, because the artwork's 10-unit line is a fraction of a pixel here. */}
           <svg viewBox="100 100 958 1300" height={40} fill="currentColor" style={{ display: 'block' }} aria-hidden>
-            <g fill="none" stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke">
+            <g fill="none" stroke="currentColor" strokeWidth={1}>
               <path d={ARCH_BASELINE} vectorEffect="non-scaling-stroke" />
               <path d={ARCH_OUTER} vectorEffect="non-scaling-stroke" />
               <path d={ARCH} vectorEffect="non-scaling-stroke" />
@@ -507,7 +511,7 @@ export default function ServicesPage() {
             <use href={`#${LL_GLYPH_ID}`} />
           </svg>
         </Link>
-        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:flex-wrap sm:justify-center sm:gap-[36px] sm:overflow-x-visible sm:pb-0">
+        <ul className="flex min-w-0 flex-1 list-none items-center justify-start gap-[22px] overflow-x-auto pb-[4px] sm:flex-wrap sm:justify-center sm:gap-[36px] sm:px-[44px] sm:overflow-x-visible sm:pb-0">
           {DOORS.map((door, i) => (
             <Fragment key={door.id}>
               {i > 0 && (
