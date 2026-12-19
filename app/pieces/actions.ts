@@ -26,6 +26,7 @@ export async function requestPiece(raw: unknown): Promise<RequestResult> {
     name: answers.name,
     email: answers.email,
     sentence: `would like to know about the ${pieceLabel}. Hit reply to write back to them directly.`,
+    preview: 'The piece and their details are inside. Hit reply to write back directly.',
     fields: [
       ['Piece', pieceLabel],
       ...(Object.keys(PIECE_REQUEST_LABELS) as (keyof typeof PIECE_REQUEST_LABELS)[]).map((key): [string, string] => [

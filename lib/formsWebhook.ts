@@ -1,5 +1,23 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { getFormsWebhook } from './env';
-import { buildSubmissionEmail, type SubmissionField } from './submissionEmail';
+import { buildSubmissionEmail, LOGO_CID, type SubmissionField } from './submissionEmail';
+
+// Sent as bytes and attached inline, because a linked logo only loads where the site's URL is public (not from
+// localhost or a protected preview). Traced into the function by next.config.ts outputFileTracingIncludes.
+let logoBase64: string | null | undefined;
+const readLogo = (): string | null => {
+  if (logoBase64 === undefined) {
+    try {
+      logoBase64 = readFileSync(join(process.cwd(), 'public', 'logo-long-navy.png')).toString('base64');
+    } catch (err) {
+      // A missing logo must not lose a lead; the email still sends without it.
+      console.error('[forms] logo not found; sending without it', err);
+      logoBase64 = null;
+    }
+  }
+  return logoBase64;
+};
 
 export type Submission = {
   /** Picks the sheet tab: `Inquiries` or `Piece requests`. */
@@ -10,6 +28,8 @@ export type Submission = {
   email: string;
   /** Follows the bold name in the email's opening line. */
   sentence: string;
+  /** The inbox preview line after the subject. */
+  preview: string;
   fields: SubmissionField[];
 };
 
@@ -18,7 +38,7 @@ export type Submission = {
  * sends the studio's email. True only when the script confirms both, so a caller can never show "received" for a
  * lead that was lost. Server-only: it sends the shared secret.
  */
-export async function sendSubmission({ kind, subject, name, email, sentence, fields }: Submission): Promise<boolean> {
+export async function sendSubmission({ kind, subject, name, email, sentence, preview, fields }: Submission): Promise<boolean> {
   const config = getFormsWebhook();
   if (!config) {
     console.error('[forms] FORMS_WEBHOOK_URL / FORMS_WEBHOOK_SECRET unset; submission not stored');
@@ -34,7 +54,13 @@ export async function sendSubmission({ kind, subject, name, email, sentence, fie
         secret: config.secret,
         kind,
         fields,
-        email: { subject, replyTo: email, ...buildSubmissionEmail({ name, sentence, fields }) }
+        email: {
+          subject,
+          replyTo: email,
+          logo: readLogo(),
+          logoCid: LOGO_CID,
+          ...buildSubmissionEmail({ name, sentence, preview, fields })
+        }
       }),
       signal: AbortSignal.timeout(10_000)
     });

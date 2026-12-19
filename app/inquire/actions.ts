@@ -4,6 +4,7 @@ import { SEND_ERROR } from '@/lib/formErrors';
 import { sendSubmission } from '@/lib/formsWebhook';
 import { QUESTIONS, type AnswerKey } from '@/lib/inquiryQuestions';
 import { inquirySchema } from '@/lib/inquirySchema';
+import { SITE } from '@/lib/site';
 
 export type SubmitResult = { ok: true } | { ok: false; error: string };
 
@@ -25,10 +26,11 @@ export async function submitInquiry(raw: unknown): Promise<SubmitResult> {
 
   const sent = await sendSubmission({
     kind: 'inquiry',
-    subject: `New inquiry — ${answers.name}`,
+    subject: `${answers.name} submitted an inquiry for ${SITE.name}`,
     name: answers.name,
     email: answers.email,
     sentence: "wants to start a project with the studio. Here's what they shared. Hit reply to write back to them directly.",
+    preview: 'Their project, timeline and budget are inside. Hit reply to write back directly.',
     fields
   });
 

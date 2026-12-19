@@ -5,6 +5,7 @@ describe('buildSubmissionEmail', () => {
   const { html, text } = buildSubmissionEmail({
     name: '<b>Eve</b>',
     sentence: 'wants to start a project.',
+    preview: 'Details inside & more.',
     fields: [
       ['Full name', '<script>alert(1)</script>'],
       ['Email address', 'eve@example.com'],
@@ -25,7 +26,8 @@ describe('buildSubmissionEmail', () => {
     expect(html).toContain('href="mailto:eve@example.com"');
     expect(html).toContain('line one<br>line two');
     expect(html).toContain('THE DETAILS:');
-    expect(html).toContain('/logo-long-navy.png');
+    expect(html).toContain('src="cid:logo"');
+    expect(html).toContain('Details inside &amp; more.');
   });
 
   it('has a plain-text version with every answer', () => {

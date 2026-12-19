@@ -48,7 +48,14 @@ function doPost(e) {
     subject: data.email.subject,
     body: data.email.text,
     htmlBody: data.email.html,
-    name: 'Laurel Leaf website'
+    name: 'Laurel Leaf website',
+    // The site sends the logo's bytes; the html refers to it as cid:<logoCid>.
+    inlineImages: data.email.logo
+      ? (function (images) {
+          images[data.email.logoCid] = Utilities.newBlob(Utilities.base64Decode(data.email.logo), 'image/png', 'logo.png');
+          return images;
+        })({})
+      : undefined
   });
 
   return reply_({ ok: true });

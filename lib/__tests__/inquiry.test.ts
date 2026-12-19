@@ -124,7 +124,12 @@ describe('form actions', () => {
     expect(await submitInquiry(VALID)).toEqual({ ok: true });
 
     const body = postedBody(fetchMock);
-    expect(body).toMatchObject({ secret: 's3cret', kind: 'inquiry', email: { replyTo: VALID.email } });
+    expect(body).toMatchObject({
+      secret: 's3cret',
+      kind: 'inquiry',
+      email: { replyTo: VALID.email, subject: "D'Angelo Jones submitted an inquiry for Laurel Leaf Design Studio", logoCid: 'logo' }
+    });
+    expect(body.email.logo).toMatch(/^iVBOR/); // PNG bytes, base64
     expect(body.fields).toContainEqual(['What areas are included? — select all that apply', 'Kitchen, Bathrooms']);
     expect(body.email.html).toContain('D&#39;Angelo Jones');
 
