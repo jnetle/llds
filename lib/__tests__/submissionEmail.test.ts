@@ -21,11 +21,11 @@ describe('buildSubmissionEmail', () => {
   });
 
   it('formats labels and values like the reference', () => {
-    expect(html).toContain('Full name:<br>');
-    expect(html).toContain('Anything else?<br>'); // existing punctuation is not doubled
+    expect(html).toContain('Full name:</div>');
+    expect(html).toContain('Anything else?</div>'); // existing punctuation is not doubled
     expect(html).toContain('href="mailto:eve@example.com"');
     expect(html).toContain('line one<br>line two');
-    expect(html).toContain('THE DETAILS:');
+    expect(html).toContain('— The details');
     expect(html).toContain('src="cid:logo"');
     expect(html).toContain('Details inside &amp; more.');
   });
