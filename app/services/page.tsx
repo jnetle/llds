@@ -414,7 +414,8 @@ export default function ServicesPage() {
               <a
                 href={'#' + door.id}
                 onClick={e => goTo(e, door.id)}
-                className="service-door"
+                // Tablets get one column at gutter width, which made each arch taller than the screen: cap it, same shape.
+                className="service-door sm:mx-auto sm:max-w-[440px] lg:max-w-none"
                 style={{
                   display: 'block',
                   color: color.bg,
