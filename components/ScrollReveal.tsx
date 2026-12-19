@@ -6,8 +6,8 @@ import { useEffect } from 'react';
 // Every block of every page section fades in as it scrolls into view, with no per-page markup. Each child of a
 // `<section>`/`<article>` that starts fully below the fold gets `.reveal` (globals.css) and is shown once its top crosses
 // 90% of the viewport. Content already on screen is never hidden, so there is no flash and nothing to wait for.
-// Opt a subtree out with `data-no-reveal` (scroll-scrubbed stages, fixed overlays, the inquiry form). Elements that run
-// their own `useReveal` are skipped too.
+// Opt a subtree out with `data-no-reveal` (scroll-scrubbed stages, fixed overlays, the inquiry form). Blocks using the
+// `.reveal` class are skipped automatically; a `useReveal` with inline styles is not detected and needs `data-no-reveal`.
 const CANDIDATES = 'main section > *, main article > *';
 const SKIP = '.reveal, [data-no-reveal]';
 
