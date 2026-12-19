@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { type CSSProperties } from 'react';
 import { useReveal } from '@/hooks/useReveal';
 import { FileBadge } from '@/components/project/FileBadge';
-import { PhotoCredit } from '@/components/pieces/PhotoCredit';
 import type { GalleryImage } from '@/lib/projects';
 import { brand } from '@/lib/tokens';
 
@@ -134,10 +133,7 @@ function MasonryTile({ plate: { image, order }, column, feature = false }: TileP
           '--order': order
         } as CSSProperties
       }>
-      {/* The photograph's own box. Separate from the figure so a credit can sit outside it: the packing above models
-          a tile as exactly `1 / aspect` column-widths tall, and a caption inside this element would be cropped by the
-          aspect box while one measured into it would make the model viewport-dependent. Uncredited tiles — which is
-          nearly all of them — leave the figure exactly this tall, so the model stays exact. */}
+      {/* The photograph's own box: exactly `1 / aspect` column-widths tall, which is what the packing above models. */}
       <div
         style={{
           position: 'relative',
@@ -161,11 +157,6 @@ function MasonryTile({ plate: { image, order }, column, feature = false }: TileP
           draggable={false}
         />
       </div>
-
-      {/* Credit a `feature` frame where you can: a feature sits between packed runs, so its caption costs the packing
-          nothing. Beneath an ordinary tile the caption is real height the model does not know about, and leaves that
-          column roughly one caption longer than its neighbour. Authoring note on `GalleryPlate.credit`. */}
-      {image.credit && <PhotoCredit credit={image.credit} />}
     </figure>
   );
 }

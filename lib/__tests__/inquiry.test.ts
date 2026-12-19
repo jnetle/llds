@@ -1,11 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inquirySchema, type InquiryInput } from '../inquirySchema';
-import { pieceRequestSchema } from '../pieceRequestSchema';
 import { submitInquiry } from '@/app/inquire/actions';
-import { requestPiece } from '@/app/pieces/actions';
 
-// A dependency tripwire: the form actions are the only code that runs zod at request time, so a bump that breaks it
-// would otherwise surface only on a real submission.
+// A dependency tripwire: the inquiry action is the only code that runs zod at request time, so a bump that breaks it
+// would otherwise surface only on a real submission. The webhook is stubbed; no test reaches Google.
 
 const VALID: InquiryInput = {
   name: "D'Angelo Jones",
@@ -68,36 +66,56 @@ describe('inquirySchema', () => {
   });
 });
 
-describe('pieceRequestSchema', () => {
-  it('accepts a minimal request and rejects a bad email', () => {
-    const base = {
-      pieceSlug: 'x',
-      name: 'Jane',
-      email: 'jane@example.com',
-      phone: '',
-      quantity: '',
-      deliverTo: '',
-      notes: '',
-      website: ''
-    };
-    expect(pieceRequestSchema.safeParse(base).success).toBe(true);
-    expect(pieceRequestSchema.safeParse({ ...base, email: 'nope' }).success).toBe(false);
-  });
-});
+describe('submitInquiry', () => {
+  const stubWebhook = (response: unknown) => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const postedBody = (fetchMock: ReturnType<typeof stubWebhook>) =>
+    JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
 
-describe('form actions', () => {
-  it('never report success while submissions are not stored', async () => {
-    const request = {
-      pieceSlug: 'x',
-      name: 'Jane',
-      email: 'jane@example.com',
-      phone: '',
-      quantity: '',
-      deliverTo: '',
-      notes: '',
-      website: ''
-    };
-    expect(await submitInquiry(VALID)).toMatchObject({ ok: false, error: expect.stringContaining('not sent') });
-    expect(await requestPiece(request)).toMatchObject({ ok: false, error: expect.stringContaining('not sent') });
+  beforeEach(() => {
+    process.env.FORMS_WEBHOOK_URL = 'https://script.example/exec';
+    process.env.FORMS_WEBHOOK_SECRET = 's3cret';
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.FORMS_WEBHOOK_URL;
+    delete process.env.FORMS_WEBHOOK_SECRET;
+  });
+
+  it('report success only once the script confirms, and send labelled fields with the visitor as Reply-To', async () => {
+    const fetchMock = stubWebhook({ ok: true });
+    expect(await submitInquiry(VALID)).toEqual({ ok: true });
+
+    const body = postedBody(fetchMock);
+    expect(body).toMatchObject({
+      secret: 's3cret',
+      email: { replyTo: VALID.email, subject: "D'Angelo Jones submitted an inquiry for Laurel Leaf Design Studio", logoCid: 'logo' }
+    });
+    expect(body.email.logo).toMatch(/^iVBOR/); // PNG bytes, base64
+    expect(body.fields).toContainEqual(['What areas are included? — select all that apply', 'Kitchen, Bathrooms']);
+    expect(body.email.html).toContain('D&#39;Angelo Jones');
+  });
+
+  it('report failure when the script refuses, is unreachable, or is not configured', async () => {
+    stubWebhook({ ok: false, error: 'unauthorized' });
+    expect(await submitInquiry(VALID)).toMatchObject({ ok: false });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('offline')))
+    );
+    expect(await submitInquiry(VALID)).toMatchObject({ ok: false });
+
+    delete process.env.FORMS_WEBHOOK_URL;
+    expect(await submitInquiry(VALID)).toMatchObject({ ok: false });
+  });
+
+  it('drop a filled honeypot silently', async () => {
+    const fetchMock = stubWebhook({ ok: true });
+    expect(await submitInquiry({ ...VALID, website: 'spam.example' })).toEqual({ ok: true });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

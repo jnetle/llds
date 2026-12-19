@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/opengraph-image': ['./lib/pdf/fonts/**'],
     '/projects/[slug]/opengraph-image': ['./lib/pdf/fonts/**'],
-    '/pieces/[slug]/opengraph-image': ['./lib/pdf/fonts/**']
+    // The inquiry action attaches the logo to the studio's email (lib/formsWebhook.ts); same failure mode as the fonts.
+    '/inquire': ['./public/logo-long-navy.png']
   },
   images: {
     // Next emits a srcset candidate per width and each unique (source, width, quality, format) is a billed

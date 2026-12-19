@@ -88,8 +88,9 @@ export default function PrivacyPage() {
 
         <Clause title="What you give us">
           <Prose>
-            The <TextLink href="/inquire">inquiry form</TextLink> is not accepting submissions yet. If you fill it in and press send, your
-            answers are checked for completeness, but they are not saved, emailed, or passed to anyone.
+            When you send the <TextLink href="/inquire">inquiry form</TextLink>, your answers are saved to a private Google Sheet and
+            emailed to the studio through Google, so we can reply. They are used only to respond to you and plan your project, and are not
+            shared with anyone else.
           </Prose>
         </Clause>
 

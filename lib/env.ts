@@ -51,3 +51,13 @@ export const siteIsLive = process.env.SITE_LIVE === 'true';
 
 /** Optional GA measurement id; undefined means analytics disabled. */
 export const gaMeasurementId = clean(process.env.GA_MEASUREMENT_ID) ?? undefined;
+
+/**
+ * The Google Apps Script web app that appends each form submission to the studio's sheet and emails it.
+ * Read per call rather than at module scope so tests can set it. Null means submissions cannot be stored.
+ */
+export const getFormsWebhook = (): { url: string; secret: string } | null => {
+  const url = clean(process.env.FORMS_WEBHOOK_URL);
+  const secret = clean(process.env.FORMS_WEBHOOK_SECRET);
+  return url && secret ? { url, secret } : null;
+};
