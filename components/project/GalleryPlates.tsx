@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { useReveal } from '@/hooks/useReveal';
-import { PhotoCredit } from '@/components/pieces/PhotoCredit';
 import type { GalleryImage } from '@/lib/projects';
 import { brand } from '@/lib/tokens';
 
@@ -39,9 +38,6 @@ function Plate({ image, index, selected, onSelect, title }: PlateProps) {
   const [ref, seen] = useReveal<HTMLDivElement>();
 
   return (
-    // A <figure> so the optional credit below can be its <figcaption>. The credit is a *sibling* of the button, never
-    // a child: it contains a link, and a link inside a button is invalid HTML and two overlapping click targets — the
-    // reader would promote the plate to the hero while trying to open the piece.
     <figure style={{ margin: 0 }}>
       <button
         onClick={onSelect}
@@ -75,10 +71,6 @@ function Plate({ image, index, selected, onSelect, title }: PlateProps) {
           />
         </div>
       </button>
-
-      {/* Absent on all but a handful of frames across the site. The band above has a fixed height in classes, so a
-          caption simply extends the stack — nothing here has layout math to disturb. */}
-      {image.credit && <PhotoCredit credit={image.credit} />}
     </figure>
   );
 }
