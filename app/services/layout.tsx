@@ -5,11 +5,11 @@ import { pageOpenGraph } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Services',
   description:
-    'A considered, full-service interior design practice — from planning and design direction through selections, documentation, and installation.',
+    'New home construction, renovations, and full service interior design — from plans and selections through furnishing and installation.',
   alternates: { canonical: '/services' },
   openGraph: pageOpenGraph({
     title: 'Services — Laurel Leaf Design Studio',
-    description: 'A considered, full-service interior design practice.',
+    description: 'New home construction, renovations, and full service interior design.',
     path: '/services'
   })
 };
