@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { color, text } from '@/lib/tokens';
 
 export type FieldProps = {
@@ -18,12 +18,13 @@ export type FieldProps = {
 // Questions are sentences, so they are set as sentences (`text.label`), not as 10px tracked-uppercase eyebrows.
 export function Field({ label, required, error, group, registerRef, children }: FieldProps) {
   const Wrapper = group ? 'div' : 'label';
+  const labelId = useId();
   return (
     <Wrapper
       ref={registerRef}
-      {...(group && { role: 'group', 'aria-label': required ? `${label} (required)` : label })}
+      {...(group && { role: 'group', 'aria-labelledby': labelId })}
       style={{ display: 'grid', gap: 14, scrollMarginTop: 'var(--scroll-offset)' }}>
-      <span style={{ ...text.label, color: error ? color.error : color.ink, transition: 'color 0.3s' }}>
+      <span id={labelId} style={{ ...text.label, color: error ? color.error : color.ink, transition: 'color 0.3s' }}>
         {label}
         {required && (
           <>

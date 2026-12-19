@@ -79,7 +79,7 @@ export function Footer() {
             Tell us about your project
             <span className="nav-underline" />
           </Link>
-          <div style={{ fontSize: 13, color: color.inkSoft, lineHeight: 1.7, opacity: 0.75 }}>
+          <div style={{ fontSize: 13, color: color.inkSoft, lineHeight: 1.7 }}>
             <div>By appointment only</div>
             {/* Not derived from SITE.areaServed — display copy, dropping the repeated state abbreviation for rhythm. */}
             <div>Augusta, GA · North Augusta · Aiken, SC</div>
