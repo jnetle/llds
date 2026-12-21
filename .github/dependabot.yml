@@ -12,6 +12,11 @@ updates:
       - dependency-name: eslint
         update-types:
           - version-update:semver-major
+      # eslint-config-next 16.5 peers typescript <6.1.0, so a TS 7 bump fails
+      # `npm ci` with ERESOLVE. Lift once eslint-config-next widens its range.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       next:
         patterns:
